@@ -1,0 +1,18 @@
+{
+  "name": "xrpl-picks-and-shovels-suite",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "XRPL Picks-and-Shovels Suite: Business Reconciliation Kit, x402 PDF/UA Validator API, and Compliance Exporter",
+  "scripts": {
+    "test:shared": "node --test shared/test/*.test.js",
+    "test:reconcile": "node --test xrpl-reconcile/test/*.test.js",
+    "test:pdfua": "node --test pdfua-x402-api/test/*.test.js",
+    "test:compliance": "node --test xrpl-compliance-export/test/*.test.js",
+    "test": "node --test shared/test/*.test.js xrpl-reconcile/test/*.test.js pdfua-x402-api/test/*.test.js xrpl-compliance-export/test/*.test.js"
+  },
+  "dependencies": {
+    "xrpl": "^4.2.0"
+  }
+}

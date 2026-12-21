@@ -1,0 +1,2 @@
+ledger_object_id,ledger_index,account,mpt_issuance_id,mpt_amount,locked,authorized,flags_raw,flags_decoded
+0CD10B89677D244A606FEAB5529104D50AF5AC2083DD737871565983095A2AE8,683634,rwC4R5XhGmb22NXfBWbyNEGUVkAjy7Q7Ax,000A6E65279BEB305BBAFBF68E476BB1652090CBFBE2E26B,25000,false,true,2,lsfMPTAuthorized

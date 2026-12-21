@@ -1,0 +1,102 @@
+{
+  "metadata": {
+    "network": "testnet",
+    "accounts": [
+      "rhcS3u4iwzTTKTkKb6ahDFyJeNPRiXyCWt",
+      "rwC4R5XhGmb22NXfBWbyNEGUVkAjy7Q7Ax"
+    ],
+    "ledger_index": 683634,
+    "ledger_hash": "910FB1ABF223298D3C747B0E940C65B5BD52200AB8769D23FFB8318A5648E9D1",
+    "queried_at_utc": "2026-12-21T21:37:49.620Z",
+    "queried_at_et": "2026-12-21 16:37:49 EST",
+    "account_summaries": [
+      {
+        "account": "rhcS3u4iwzTTKTkKb6ahDFyJeNPRiXyCWt",
+        "balance_drops": "99999940",
+        "owner_count": 2,
+        "total_objects_scanned": 3
+      },
+      {
+        "account": "rwC4R5XhGmb22NXfBWbyNEGUVkAjy7Q7Ax",
+        "balance_drops": "99999976",
+        "owner_count": 2,
+        "total_objects_scanned": 2
+      }
+    ]
+  },
+  "counts": {
+    "credentials": 1,
+    "mpt_issuances": 1,
+    "mpt_tokens": 1,
+    "permissioned_domains": 1,
+    "total": 4
+  },
+  "credentials": [
+    {
+      "object_type": "Credential",
+      "ledger_object_id": "273FE6AD8E55C8FE8C3549C2C5D2CBBD13D28DA96FC1016BD2819913705D3A99",
+      "ledger_index": 683634,
+      "subject": "rwC4R5XhGmb22NXfBWbyNEGUVkAjy7Q7Ax",
+      "issuer": "rhcS3u4iwzTTKTkKb6ahDFyJeNPRiXyCWt",
+      "credential_type_utf8": "KYC_VERIFIED",
+      "credential_type_hex": "4B59435F5645524946494544",
+      "accepted": true,
+      "expiration_utc": "2027-12-21T21:37:07.000Z",
+      "expiration_et": "2027-12-21 16:37:07 EST",
+      "uri_utf8": "https://example.org/credentials/kyc-verified-v1",
+      "uri_hex": "68747470733A2F2F6578616D706C652E6F72672F63726564656E7469616C732F6B79632D76657269666965642D7631",
+      "flags_raw": 65536,
+      "flags_decoded": "lsfAccepted"
+    }
+  ],
+  "mpt_issuances": [
+    {
+      "object_type": "MPTokenIssuance",
+      "ledger_object_id": "B4340AB651B99214ADAA7A742B8AF2224A1F7605C09B0E073D1CD8019FD50D84",
+      "ledger_index": 683634,
+      "mpt_issuance_id": "000A6E65279BEB305BBAFBF68E476BB1652090CBFBE2E26B",
+      "issuer": "rhcS3u4iwzTTKTkKb6ahDFyJeNPRiXyCWt",
+      "sequence": 683621,
+      "asset_scale": 2,
+      "max_amount": "1000000",
+      "outstanding_amount": "25000",
+      "transfer_fee": 50,
+      "metadata_utf8": "{\"ticker\":\"TBILL26\",\"name\":\"Synthetic Testnet T-Bill\"}",
+      "metadata_hex": "7B227469636B6572223A225442494C4C3236222C226E616D65223A2253796E74686574696320546573746E657420542D42696C6C227D",
+      "flags_raw": 102,
+      "flags_decoded": "lsfMPTCanLock|lsfMPTRequireAuth|lsfMPTCanTransfer|lsfMPTCanClawback"
+    }
+  ],
+  "mpt_tokens": [
+    {
+      "object_type": "MPToken",
+      "ledger_object_id": "0CD10B89677D244A606FEAB5529104D50AF5AC2083DD737871565983095A2AE8",
+      "ledger_index": 683634,
+      "account": "rwC4R5XhGmb22NXfBWbyNEGUVkAjy7Q7Ax",
+      "mpt_issuance_id": "000A6E65279BEB305BBAFBF68E476BB1652090CBFBE2E26B",
+      "mpt_amount": "25000",
+      "locked": false,
+      "authorized": true,
+      "flags_raw": 2,
+      "flags_decoded": "lsfMPTAuthorized"
+    }
+  ],
+  "permissioned_domains": [
+    {
+      "object_type": "PermissionedDomain",
+      "domain_id": "1F2E54D56ED033733ABB0A08B142B9A4680D59B5BC7A9D638531F4FD74108CD8",
+      "ledger_index": 683634,
+      "owner": "rhcS3u4iwzTTKTkKb6ahDFyJeNPRiXyCWt",
+      "sequence": 683624,
+      "accepted_credentials_count": 1,
+      "accepted_credentials_summary": "rhcS3u4iwzTTKTkKb6ahDFyJeNPRiXyCWt:KYC_VERIFIED",
+      "accepted_credentials": [
+        {
+          "issuer": "rhcS3u4iwzTTKTkKb6ahDFyJeNPRiXyCWt",
+          "credential_type_utf8": "KYC_VERIFIED",
+          "credential_type_hex": "4B59435F5645524946494544"
+        }
+      ]
+    }
+  ]
+}
