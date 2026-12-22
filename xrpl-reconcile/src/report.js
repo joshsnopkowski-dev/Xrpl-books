@@ -1,0 +1,111 @@
+// MIT License — Module 1: CSV, JSON, and Markdown proof-of-payment report generators
+
+import fs from "node:fs/promises";
+import path from "node:path";
+import { toCsv, EXPLORER_TX_BASE, formatUtc, formatEt } from "../../shared/index.js";
+import { TRANSACTION_COLUMNS, TRANSACTION_NUMERIC_COLUMNS } from "./exporter.js";
+import { RECONCILIATION_COLUMNS, RECONCILIATION_NUMERIC_COLUMNS } from "./matcher.js";
+
+export function buildTransactionsCsv(payments) {
+  return toCsv(payments, TRANSACTION_COLUMNS, {
+    numericColumns: TRANSACTION_NUMERIC_COLUMNS,
+  });
+}
+
+export function buildReconciliationCsv(reconciliationRows) {
+  return toCsv(reconciliationRows, RECONCILIATION_COLUMNS, {
+    numericColumns: RECONCILIATION_NUMERIC_COLUMNS,
+  });
+}
+
+export function buildProofOfPaymentMarkdown({ account, network, reconciliation, generatedAt = new Date() }) {
+  const explorerBase = EXPLORER_TX_BASE[network] || EXPLORER_TX_BASE.testnet;
+  const BT = String.fromCharCode(96);
+  const lines = [
+    "# XRPL Proof-of-Payment & Reconciliation Summary",
+    "",
+    "- **Account:** " + BT + account + BT,
+    "- **Network:** " + BT + network + BT,
+    "- **Generated (UTC):** " + formatUtc(generatedAt),
+    "- **Generated (ET):** " + formatEt(generatedAt),
+    "",
+    "## Summary Counts",
+    "",
+    "| Metric | Count |",
+    "|---|---:|",
+    "| Total payments exported | " + reconciliation.totals.total_payments_exported + " |",
+    "| Incoming successful payments | " + reconciliation.totals.incoming_success_payments + " |",
+    "| Outgoing payments | " + reconciliation.totals.outgoing_payments + " |",
+    "| Invoices evaluated | " + reconciliation.totals.total_invoices + " |",
+    "| Exact match | " + reconciliation.counts.exact_match + " |",
+    "| Underpaid | " + reconciliation.counts.underpaid + " |",
+    "| Overpaid | " + reconciliation.counts.overpaid + " |",
+    "| Missing (unpaid) | " + reconciliation.counts.missing + " |",
+    "| Unmatched incoming payments | " + reconciliation.counts.unmatched_payment + " |",
+    "",
+    "## Reconciliation Details & Proof of Payment",
+    "",
+    "| Status | Invoice ID | Customer | Currency | Expected | Received | Delta | Tag | Proof of Payment (Tx Hash & Ledger) | Notes |",
+    "|---|---|---|---|---:|---:|---:|---|---|---|",
+  ];
+
+  for (const row of reconciliation.rows) {
+    const proofLinks = (row.payments || [])
+      .map((p) => "[" + BT + p.tx_hash.slice(0, 12) + "..." + BT + "](" + explorerBase + p.tx_hash + ") (L" + p.ledger_index + ")")
+      .join("<br>");
+    lines.push(
+      "| **" + row.status + "** | " + (row.invoice_id || "-") + " | " + (row.customer || "-") + " | " + row.currency + " | " + row.expected_amount + " | " + row.received_amount + " | " + row.delta + " | " + (row.destination_tag || "-") + " | " + (proofLinks || "-") + " | " + (row.notes || "-") + " |"
+    );
+  }
+
+  lines.push("");
+  return lines.join("\n");
+}
+
+export async function writeReconciliationBundle({ outDir, account, network, payments, reconciliation }) {
+  await fs.mkdir(outDir, { recursive: true });
+  const generatedAt = new Date();
+  const txCsv = buildTransactionsCsv(payments);
+  const recCsv = buildReconciliationCsv(reconciliation.rows);
+  const proofMd = buildProofOfPaymentMarkdown({ account, network, reconciliation, generatedAt });
+  const summaryJson = {
+    account,
+    network,
+    generated_at_utc: formatUtc(generatedAt),
+    generated_at_et: formatEt(generatedAt),
+    counts: reconciliation.counts,
+    totals: reconciliation.totals,
+    rows: reconciliation.rows.map(({ payments: pList, ...rest }) => ({
+      ...rest,
+      matched_payments: (pList || []).map((p) => ({
+        tx_hash: p.tx_hash,
+        ledger_index: p.ledger_index,
+        timestamp_utc: p.timestamp_utc,
+        timestamp_et: p.timestamp_et,
+        delivered_amount: p.delivered_amount,
+        currency: p.currency,
+        issuer: p.issuer,
+        destination_tag: p.destination_tag,
+        source_tag: p.source_tag,
+        invoice_id: p.invoice_id,
+        memo_utf8: p.memo_utf8,
+      })),
+    })),
+  };
+
+  const files = {
+    transactionsCsv: path.join(outDir, "transactions.csv"),
+    reconciliationCsv: path.join(outDir, "reconciliation.csv"),
+    proofMd: path.join(outDir, "proof-of-payment.md"),
+    summaryJson: path.join(outDir, "summary.json"),
+  };
+
+  await Promise.all([
+    fs.writeFile(files.transactionsCsv, txCsv, "utf8"),
+    fs.writeFile(files.reconciliationCsv, recCsv, "utf8"),
+    fs.writeFile(files.proofMd, proofMd, "utf8"),
+    fs.writeFile(files.summaryJson, JSON.stringify(summaryJson, null, 2) + "\n", "utf8"),
+  ]);
+
+  return { files, summaryJson };
+}

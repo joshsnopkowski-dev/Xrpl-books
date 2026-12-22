@@ -1,0 +1,14 @@
+{
+  "filename": "upload.pdf",
+  "file_size_bytes": 74101,
+  "compliant": true,
+  "profile": "PDF/UA-1",
+  "verapdf_version": "1.30.4",
+  "passed_rules": 106,
+  "failed_rules": 0,
+  "passed_checks": 26006,
+  "failed_checks": 0,
+  "top_failures": [],
+  "payment_rail": "api-key-stub",
+  "tx_hash": null
+}
