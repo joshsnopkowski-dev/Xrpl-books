@@ -41,20 +41,29 @@ export function buildProofOfPaymentMarkdown({ account, network, reconciliation, 
     "| Underpaid | " + reconciliation.counts.underpaid + " |",
     "| Overpaid | " + reconciliation.counts.overpaid + " |",
     "| Missing (unpaid) | " + reconciliation.counts.missing + " |",
+    "| Issuer mismatch | " + (reconciliation.counts.issuer_mismatch || 0) + " |",
     "| Unmatched incoming payments | " + reconciliation.counts.unmatched_payment + " |",
+    "| Issuer mismatch payments | " + (reconciliation.totals.issuer_mismatch_payments || 0) + " |",
     "",
     "## Reconciliation Details & Proof of Payment",
     "",
-    "| Status | Invoice ID | Customer | Currency | Expected | Received | Delta | Tag | Proof of Payment (Tx Hash & Ledger) | Notes |",
-    "|---|---|---|---|---:|---:|---:|---|---|---|",
+    "| Status | Invoice ID | Customer | Currency | Expected | Received | Delta | Tag | Issuer | Expected Issuer | Issuer Mismatch | Proof of Payment (Tx Hash & Ledger) | Notes |",
+    "|---|---|---|---|---:|---:|---:|---|---|---|---|---|---|",
   ];
 
   for (const row of reconciliation.rows) {
     const proofLinks = (row.payments || [])
       .map((p) => "[" + BT + p.tx_hash.slice(0, 12) + "..." + BT + "](" + explorerBase + p.tx_hash + ") (L" + p.ledger_index + ")")
       .join("<br>");
+    const mismatchPayments = row.issuer_mismatch_payments || [];
+    const mismatchLinks = mismatchPayments
+      .map((p) => "[" + BT + String(p.tx_hash || "").slice(0, 12) + "..." + BT + "](" + explorerBase + p.tx_hash + ") (L" + p.ledger_index + ", issuer " + (p.issuer || "missing") + ")")
+      .join("<br>");
+    const mismatchSummary = mismatchPayments.length
+      ? mismatchPayments.length + " payment(s), amount " + (row.issuer_mismatch_amount || "0") + (mismatchLinks ? "<br>" + mismatchLinks : "")
+      : "-";
     lines.push(
-      "| **" + row.status + "** | " + (row.invoice_id || "-") + " | " + (row.customer || "-") + " | " + row.currency + " | " + row.expected_amount + " | " + row.received_amount + " | " + row.delta + " | " + (row.destination_tag || "-") + " | " + (proofLinks || "-") + " | " + (row.notes || "-") + " |"
+      "| **" + row.status + "** | " + (row.invoice_id || "-") + " | " + (row.customer || "-") + " | " + row.currency + " | " + row.expected_amount + " | " + row.received_amount + " | " + row.delta + " | " + (row.destination_tag || "-") + " | " + (row.issuer || "-") + " | " + (row.expected_issuer || "-") + " | " + mismatchSummary + " | " + (proofLinks || "-") + " | " + (row.notes || "-") + " |"
     );
   }
 
@@ -75,7 +84,7 @@ export async function writeReconciliationBundle({ outDir, account, network, paym
     generated_at_et: formatEt(generatedAt),
     counts: reconciliation.counts,
     totals: reconciliation.totals,
-    rows: reconciliation.rows.map(({ payments: pList, ...rest }) => ({
+    rows: reconciliation.rows.map(({ payments: pList, issuer_mismatch_payments: mismatchList, ...rest }) => ({
       ...rest,
       matched_payments: (pList || []).map((p) => ({
         tx_hash: p.tx_hash,
@@ -89,6 +98,20 @@ export async function writeReconciliationBundle({ outDir, account, network, paym
         source_tag: p.source_tag,
         invoice_id: p.invoice_id,
         memo_utf8: p.memo_utf8,
+      })),
+      issuer_mismatch_payments: (mismatchList || []).map((p) => ({
+        tx_hash: p.tx_hash,
+        ledger_index: p.ledger_index,
+        timestamp_utc: p.timestamp_utc,
+        timestamp_et: p.timestamp_et,
+        delivered_amount: p.delivered_amount,
+        currency: p.currency,
+        issuer: p.issuer || "",
+        destination_tag: p.destination_tag,
+        source_tag: p.source_tag,
+        invoice_id: p.invoice_id,
+        memo_utf8: p.memo_utf8,
+        reason: "issuer_mismatch",
       })),
     })),
   };

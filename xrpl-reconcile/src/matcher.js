@@ -1,8 +1,12 @@
 // MIT License — Module 1: Invoice-to-XRPL payment reconciliation engine
 
 import crypto from "node:crypto";
+import { decodeCurrencyCode } from "../../shared/index.js";
 
 const SCALE = 1_000_000_000n;
+
+/** Official Ripple RLUSD issuer on XRPL Mainnet. */
+export const RLUSD_MAINNET_ISSUER = "rMxCKbEDwqr76QuheSUMdEGf4B9xJ8m5De";
 
 function decimalToScaled(val) {
   const s = String(val ?? "0").trim();
@@ -26,6 +30,50 @@ function scaledToDecimal(scaled) {
   return (neg ? "-" : "") + w.toString() + "." + fracStr;
 }
 
+/**
+ * Normalize an XRPL currency code so ASCII "RLUSD" and the 40-char hex
+ * form "524C555344000000000000000000000000000000" both become "RLUSD".
+ */
+export function normalizeCurrency(code) {
+  const decoded = decodeCurrencyCode(String(code ?? "").trim());
+  return decoded ? decoded.toUpperCase() : "";
+}
+
+function normalizeIssuer(value) {
+  return String(value ?? "").trim();
+}
+
+function uniqueIssuers(payments) {
+  const seen = [];
+  for (const p of payments) {
+    const issuer = normalizeIssuer(p.issuer);
+    if (issuer && !seen.includes(issuer)) seen.push(issuer);
+  }
+  return seen.join("; ");
+}
+
+function resolveExpectedIssuer(rawIssuer, currency, network) {
+  const explicit = normalizeIssuer(rawIssuer);
+  if (explicit) return explicit;
+  if (currency === "RLUSD" && network === "mainnet") return RLUSD_MAINNET_ISSUER;
+  return "";
+}
+
+function issuerFieldsForRow({ expected_issuer, validPayments, mismatchPayments }) {
+  const mismatchScaled = mismatchPayments.reduce(
+    (acc, p) => acc + decimalToScaled(p.delivered_amount),
+    0n
+  );
+  return {
+    expected_issuer,
+    issuer: uniqueIssuers(validPayments) || uniqueIssuers(mismatchPayments),
+    issuer_mismatch_count: mismatchPayments.length,
+    issuer_mismatch_amount: scaledToDecimal(mismatchScaled),
+    issuer_mismatch_tx_hashes: mismatchPayments.map((p) => p.tx_hash).join("; "),
+    issuer_mismatch_payments: mismatchPayments,
+  };
+}
+
 export function computeInvoiceHash(invoiceId) {
   return crypto.createHash("sha256").update(String(invoiceId), "utf8").digest("hex").toUpperCase();
 }
@@ -45,6 +93,11 @@ export const RECONCILIATION_COLUMNS = [
   "payment_count",
   "tx_hashes",
   "ledger_indices",
+  "expected_issuer",
+  "issuer",
+  "issuer_mismatch_count",
+  "issuer_mismatch_amount",
+  "issuer_mismatch_tx_hashes",
   "notes",
 ];
 
@@ -54,9 +107,12 @@ export const RECONCILIATION_NUMERIC_COLUMNS = new Set([
   "delta",
   "destination_tag",
   "payment_count",
+  "issuer_mismatch_count",
+  "issuer_mismatch_amount",
 ]);
 
-export function reconcilePayments(payments, invoices) {
+export function reconcilePayments(payments, invoices, options = {}) {
+  const network = String(options.network || "testnet").trim().toLowerCase();
   const invByHash = new Map();
   const invByTag = new Map();
 
@@ -64,11 +120,12 @@ export function reconcilePayments(payments, invoices) {
     const invoice_id = String(raw.invoice_id || "").trim();
     const customer = String(raw.customer || "").trim();
     const expected_amount = String(raw.expected_amount || "0").trim();
-    const currency = String(raw.currency || "XRP").trim().toUpperCase();
+    const currency = normalizeCurrency(raw.currency || "XRP") || "XRP";
     const destination_tag = String(raw.destination_tag ?? "").trim();
     const explicitHash = String(raw.invoice_hash || "").trim().toUpperCase();
     const computedHash = invoice_id ? computeInvoiceHash(invoice_id) : "";
     const due_date = String(raw.due_date || "").trim();
+    const expected_issuer = resolveExpectedIssuer(raw.issuer, currency, network);
 
     const inv = {
       invoice_id,
@@ -79,7 +136,9 @@ export function reconcilePayments(payments, invoices) {
       destination_tag,
       invoice_hash: explicitHash || computedHash,
       due_date,
+      expected_issuer,
       matched_payments: [],
+      issuer_mismatch_payments: [],
     };
 
     if (explicitHash) invByHash.set(explicitHash, inv);
@@ -97,7 +156,7 @@ export function reconcilePayments(payments, invoices) {
   );
 
   for (const p of incomingPayments) {
-    const pCurr = String(p.currency || "").toUpperCase();
+    const pCurr = normalizeCurrency(p.currency);
     const pInvId = String(p.invoice_id || "").toUpperCase();
     const pTag = String(p.destination_tag ?? "").trim();
 
@@ -135,6 +194,13 @@ export function reconcilePayments(payments, invoices) {
     if (!matchedInv) {
       if (!mismatchReason) mismatchReason = "missing_tag_and_invoice_id";
       unmatchedPayments.push({ payment: p, reason: mismatchReason });
+    } else if (matchedInv.expected_issuer) {
+      const pIssuer = normalizeIssuer(p.issuer);
+      if (pIssuer !== matchedInv.expected_issuer) {
+        matchedInv.issuer_mismatch_payments.push(p);
+      } else {
+        matchedInv.matched_payments.push(p);
+      }
     } else {
       matchedInv.matched_payments.push(p);
     }
@@ -147,10 +213,15 @@ export function reconcilePayments(payments, invoices) {
     overpaid: 0,
     missing: 0,
     unmatched_payment: 0,
+    issuer_mismatch: 0,
   };
+
+  let issuerMismatchPaymentTotal = 0;
 
   for (const inv of normalizedInvoices) {
     const pCount = inv.matched_payments.length;
+    const mismatchCount = inv.issuer_mismatch_payments.length;
+    issuerMismatchPaymentTotal += mismatchCount;
     const receivedScaled = inv.matched_payments.reduce(
       (acc, p) => acc + decimalToScaled(p.delivered_amount),
       0n
@@ -159,7 +230,13 @@ export function reconcilePayments(payments, invoices) {
 
     let status;
     const notes = [];
-    if (pCount === 0) {
+    if (pCount === 0 && mismatchCount > 0) {
+      status = "issuer_mismatch";
+      const observed = uniqueIssuers(inv.issuer_mismatch_payments) || "(missing)";
+      notes.push(
+        "issuer_mismatch (expected " + inv.expected_issuer + ", got " + observed + ")"
+      );
+    } else if (pCount === 0) {
       status = "missing";
       notes.push("no_matching_payment");
     } else if (deltaScaled === 0n) {
@@ -182,6 +259,10 @@ export function reconcilePayments(payments, invoices) {
       }
     }
 
+    if (mismatchCount > 0 && pCount > 0) {
+      notes.push("issuer_mismatch_warning (" + mismatchCount + ")");
+    }
+
     counts[status]++;
     rows.push({
       record_type: "invoice",
@@ -200,6 +281,11 @@ export function reconcilePayments(payments, invoices) {
       ledger_indices: inv.matched_payments.map((p) => p.ledger_index).join("; "),
       notes: notes.join("; "),
       payments: inv.matched_payments,
+      ...issuerFieldsForRow({
+        expected_issuer: inv.expected_issuer,
+        validPayments: inv.matched_payments,
+        mismatchPayments: inv.issuer_mismatch_payments,
+      }),
     });
   }
 
@@ -222,6 +308,12 @@ export function reconcilePayments(payments, invoices) {
       ledger_indices: String(p.ledger_index),
       notes: reason,
       payments: [p],
+      expected_issuer: "",
+      issuer: normalizeIssuer(p.issuer),
+      issuer_mismatch_count: 0,
+      issuer_mismatch_amount: "0",
+      issuer_mismatch_tx_hashes: "",
+      issuer_mismatch_payments: [],
     });
   }
 
@@ -234,6 +326,8 @@ export function reconcilePayments(payments, invoices) {
       outgoing_payments: payments.filter((p) => p.direction === "outgoing").length,
       total_invoices: normalizedInvoices.length,
       unmatched_payments: unmatchedPayments.length,
+      issuer_mismatch: counts.issuer_mismatch,
+      issuer_mismatch_payments: issuerMismatchPaymentTotal,
     },
   };
 }
