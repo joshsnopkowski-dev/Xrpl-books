@@ -1,0 +1,621 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>XRPL Books — RLUSD &amp; XRP Payment Reconciliation and XRPL Compliance Exports</title>
+  <meta name="description" content="Open-source tools for accountant-ready RLUSD and XRP payment reconciliation that keep DestinationTag, SourceTag, InvoiceID, decoded Memos and delivered_amount, plus auditor-ready XRPL Credentials, MPT and Permissioned Domain exports.">
+  <link rel="canonical" href="https://xrplbooks.com/">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#0b3b5c">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="XRPL Books">
+  <meta property="og:title" content="XRPL Books — RLUSD &amp; XRP Payment Reconciliation and XRPL Compliance Exports">
+  <meta property="og:description" content="Accountant-ready reconciliation for RLUSD and XRP payments, read-only XRPL compliance data exports, and a dual-rail PDF/UA-1 validator. Open source (MIT).">
+  <meta property="og:url" content="https://xrplbooks.com/">
+  <meta property="og:image" content="https://xrplbooks.com/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="XRPL Books — reconciliation and compliance exports for the XRP Ledger">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="XRPL Books — RLUSD &amp; XRP Payment Reconciliation and XRPL Compliance Exports">
+  <meta name="twitter:description" content="Accountant-ready reconciliation for RLUSD and XRP payments, read-only XRPL compliance data exports, and a dual-rail PDF/UA-1 validator.">
+  <meta name="twitter:image" content="https://xrplbooks.com/og-image.png">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://xrplbooks.com/#website",
+      "url": "https://xrplbooks.com/",
+      "name": "XRPL Books",
+      "description": "Open-source tools for accountant-ready RLUSD and XRP payment reconciliation and XRPL compliance audit exports.",
+      "inLanguage": "en"
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://xrplbooks.com/#xrpl-reconcile",
+      "name": "xrpl-reconcile",
+      "alternateName": "XRPL/RLUSD Business Reconciliation Kit",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Node.js 22+",
+      "url": "https://xrplbooks.com/#tools",
+      "downloadUrl": "https://github.com/joshsnopkowski-dev/Xrpl-books/tree/main/xrpl-reconcile",
+      "codeRepository": "https://github.com/joshsnopkowski-dev/Xrpl-books",
+      "license": "https://opensource.org/licenses/MIT",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "description": "Open-source MIT CLI and library that exports XRPL XRP and RLUSD payments with DestinationTag, SourceTag, InvoiceID, decoded Memos and delivered_amount, and reconciles them against an invoice CSV."
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://xrplbooks.com/#xrpl-compliance-export",
+      "name": "xrpl-compliance-export",
+      "alternateName": "Credentials, MPT & Permissioned Domain Compliance Exporter",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Node.js 22+",
+      "url": "https://xrplbooks.com/#tools",
+      "downloadUrl": "https://github.com/joshsnopkowski-dev/Xrpl-books/tree/main/xrpl-compliance-export",
+      "codeRepository": "https://github.com/joshsnopkowski-dev/Xrpl-books",
+      "license": "https://opensource.org/licenses/MIT",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "description": "Read-only MIT CLI that exports XRPL Credential, MPTokenIssuance, MPToken and PermissionedDomain ledger objects as auditor-ready CSV and JSON."
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://xrplbooks.com/#pdfua-x402-api",
+      "name": "pdfua-x402-api",
+      "alternateName": "Dual-Rail PDF/UA-1 Accessibility Validator API",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "Node.js 22+",
+      "url": "https://xrplbooks.com/#tools",
+      "downloadUrl": "https://github.com/joshsnopkowski-dev/Xrpl-books/tree/main/pdfua-x402-api",
+      "codeRepository": "https://github.com/joshsnopkowski-dev/Xrpl-books",
+      "license": "https://opensource.org/licenses/MIT",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "description": "Local HTTP API that wraps veraPDF to return structured PDF/UA-1 compliance JSON, with x402 payment gating on XRPL Testnet and a local API-key bypass stub."
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://xrplbooks.com/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is XRPL Books affiliated with Ripple or the XRP Ledger Foundation?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "XRPL Books is an independent open-source and developer tools project, not affiliated with, endorsed by, or sponsored by Ripple Labs Inc. or the XRP Ledger Foundation. “XRP” is a registered trademark of the XRP Ledger Foundation. RLUSD is referenced only to describe the payments the tools can export."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does it ever touch private keys?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "xrpl-reconcile and xrpl-compliance-export are read-only. They query public XRPL JSON-RPC nodes and never ask for, hold or sign with private keys or seeds."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How does it handle RLUSD and partial payments?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "RLUSD's 40-character hex currency code (524C555344…) is decoded to RLUSD and the issuer is kept. Amounts come from meta.delivered_amount, so a partial payment is counted at what was actually delivered, not the requested Amount."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How are payments matched to invoices?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "By the payment's InvoiceID (matched to the invoice hash, or to SHA-256 of the invoice ID) or by DestinationTag, with the currency required to match. Several payments to one invoice are summed; if the same full amount is paid more than once, the row gets a duplicate warning."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What's free and what's paid?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The CLIs and libraries are free and open source under the MIT License on GitHub. Accounting template packs and a hosted tier with scheduled exports, webhooks and multi-wallet reconciliation are planned paid options. Pricing isn't set, and nothing is on sale."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is the data on this page real?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Every sample comes from our own XRPL Testnet verification runs on Dec 21, 2026. The wallets were funded by the free Testnet faucet, and the invoice names are synthetic test data. There are no customers or reviews yet."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="container nav">
+      <a class="brand" href="/" aria-label="XRPL Books home"><svg class="logo" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="7" fill="#0b3b5c"/><path d="M7 8.5c3.2-1.2 6.3-.8 9 1.2 2.7-2 5.8-2.4 9-1.2v15c-3.2-1.2-6.3-.8-9 1.2-2.7-2-5.8-2.4-9-1.2z" fill="#ffffff"/><path d="M16 9.7v15" stroke="#0b3b5c" stroke-width="1.3"/><path d="M9.5 13h4M9.5 16h4M18.5 13h4M18.5 16h4M18.5 19h3" stroke="#1f7a8c" stroke-width="1.2" stroke-linecap="round"/></svg><span>XRPL Books</span></a>
+      <nav aria-label="Primary">
+        <ul class="nav-list">
+          <li><a href="#tools">Tools</a></li>
+          <li><a href="#samples">Sample Output</a></li>
+          <li><a href="#pricing">Pricing</a></li>
+          <li><a href="#faq">FAQ</a></li>
+          <li><a class="btn btn-small" href="#waitlist">Join Waitlist</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="container hero-grid">
+        <div>
+          <p class="eyebrow">Open-source developer tools · Verified on XRPL Testnet</p>
+          <h1 id="hero-title">Accountant-ready RLUSD &amp; XRP payment reconciliation, plus XRPL compliance audit exports.</h1>
+          <p class="lead">XRPL Books keeps the fields standard CSV exports often omit: <strong>DestinationTag, SourceTag, InvoiceID, decoded Memos</strong>, and the strict <strong>delivered_amount</strong>. Match incoming payments to invoices, flag underpaid, overpaid, missing and unmatched payments, and export Credentials, MPT and Permissioned Domain records for auditors.</p>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="#waitlist">Join Early-Access Waitlist</a>
+            <a class="btn btn-secondary" href="#samples">See Recorded Testnet Samples</a>
+            <a class="btn btn-secondary btn-github" href="https://github.com/joshsnopkowski-dev/Xrpl-books" target="_blank" rel="noopener noreferrer"><svg class="gh-icon" viewBox="0 0 16 16" width="18" height="18" aria-hidden="true" focusable="false" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82A7.6 7.6 0 0 1 8 3.86c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>View on GitHub<span class="sr-only"> (opens in a new tab)</span></a>
+          </div>
+          <form id="hero-waitlist-form" class="inline-waitlist" data-waitlist data-endpoint="" data-email="josh@xrplbooks.com" action="mailto:josh@xrplbooks.com" method="get" novalidate aria-labelledby="hero-wl-label">
+            <label id="hero-wl-label" for="hero-wl-email">Get early access by email</label>
+            <div class="inline-row">
+              <input id="hero-wl-email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" required>
+              <button class="btn btn-primary" type="submit">Join Waitlist</button>
+            </div>
+            <p class="help">Opens your email app with a prefilled message to <a href="mailto:josh@xrplbooks.com">josh@xrplbooks.com</a>. Nothing is sent until you send it.</p>
+            <p class="help">Used only to email you about early access. By emailing us, you consent to us replying about early access &mdash; see our <a href="/privacy/">Privacy Notice</a>.</p>
+            <div class="result inline-result" role="status" aria-live="polite" hidden>
+              <p class="result-text"></p>
+              <p><a class="btn btn-primary mailto-link" href="mailto:josh@xrplbooks.com">Open email app</a> <button class="btn btn-secondary copy-btn" type="button">Copy email address</button></p>
+            </div>
+            <noscript><p class="help">JavaScript is off. Email <a href="mailto:josh@xrplbooks.com?subject=XRPL%20Books%20waitlist">josh@xrplbooks.com</a> with the subject &ldquo;XRPL Books waitlist&rdquo;.</p></noscript>
+          </form>
+          <p class="fineprint">Independent project. Not affiliated with Ripple Labs Inc. or the XRP Ledger Foundation.</p>
+        </div>
+        <aside class="hero-card" aria-label="Verification summary from TEST-RESULTS.md, Dec 29, 2026">
+          <h2 class="card-title">Verification summary · Dec 29, 2026</h2>
+          <dl class="stats">
+            <div><dt>Testnet payments in the Dec 21 sample</dt><dd>24</dd></div>
+            <div><dt>Invoices in that sample</dt><dd>20</dd></div>
+            <div><dt>Compliance object types in the default export</dt><dd>4 of 4</dd></div>
+            <div><dt>Automated tests</dt><dd>42 passed, 1 skipped of 43</dd></div>
+          </dl>
+          <p class="fineprint">Sample payment and invoice counts are from the Dec 21, 2026 XRPL Testnet run. The automated-test count is from the Dec 29, 2026 <code>npm test</code> run recorded in TEST-RESULTS.md: 42 passed, 0 failed, 1 skipped because local veraPDF is not installed.</p>
+        </aside>
+      </div>
+    </section>
+
+    <section id="tools" class="section" aria-labelledby="tools-title">
+      <div class="container">
+        <h2 id="tools-title">Three tools, one toolkit</h2>
+        <div class="grid-3">
+          <article class="card" aria-labelledby="t1">
+            <p class="tag">Open source · MIT · CLI + library</p>
+            <h3 id="t1"><code>xrpl-reconcile</code></h3>
+            <p class="card-sub">RLUSD &amp; XRP Business Reconciliation Kit</p>
+            <ul>
+              <li>Pulls full <code>account_tx</code> history from public XRPL nodes (mainnet read-only or testnet), with pagination and optional date range.</li>
+              <li>Exports incoming and outgoing XRP and IOU/RLUSD receipts with DestinationTag, SourceTag, InvoiceID, and Memos decoded as UTF-8 plus raw hex. Receipt types include Payment, CheckCash, EscrowFinish, EscrowCancel refunds, and PaymentChannelClaim balance increases.</li>
+              <li>Uses <code>meta.delivered_amount</code> for Payment and CheckCash. EscrowFinish uses the deleted Escrow Amount. Channel claims use the increase in channel Balance. EscrowCreate is not income.</li>
+              <li>Adds <code>receipt_type</code> and <code>parent_batch_id</code> columns. On Mainnet, RLUSD matching still requires issuer <code>rMxCKbEDwqr76QuheSUMdEGf4B9xJ8m5De</code>.</li>
+              <li>Matches incoming receipts to an invoice CSV by DestinationTag or InvoiceID and flags <span class="badge badge-exact_match">exact_match</span>, <span class="badge badge-underpaid">underpaid</span>, <span class="badge badge-overpaid">overpaid</span>, <span class="badge badge-missing">missing</span> and <span class="badge badge-unmatched_payment">unmatched_payment</span>, with deltas.</li>
+              <li>Outputs accountant-ready CSVs (formula-injection protected) plus a proof-of-payment Markdown and JSON summary linking each row to its tx hash and ledger.</li>
+            </ul>
+            <p class="card-link"><a href="https://github.com/joshsnopkowski-dev/Xrpl-books" target="_blank" rel="noopener noreferrer">Get xrpl-reconcile on GitHub<span class="sr-only"> (opens in a new tab)</span></a></p>
+          </article>
+          <article class="card" aria-labelledby="t2">
+            <p class="tag">Open source · MIT · Read-only CLI</p>
+            <h3 id="t2"><code>xrpl-compliance-export</code></h3>
+            <p class="card-sub">Credentials, MPT &amp; Permissioned Domain Compliance Exporter</p>
+            <ul>
+              <li><strong>Credential</strong>: subject, issuer, decoded CredentialType (UTF-8 + hex), accepted flag, expiration in UTC and ET, decoded URI.</li>
+              <li><strong>MPTokenIssuance</strong>: issuance ID, scale, max and outstanding amounts, transfer fee, decoded flags and metadata.</li>
+              <li><strong>MPToken</strong>: holder, issuance ID, balance, locked and authorized flags, and <code>LockedAmount</code> when present.</li>
+              <li><strong>PermissionedDomain</strong>: domain ID, owner, and accepted credentials with decoded types.</li>
+              <li>Optional <code>--locked-balances</code>: open Escrow and PayChannel objects, including token or MPT escrow amounts.</li>
+              <li>Writes auditor-ready CSV per object type plus a JSON report with network, ledger index, ledger hash and query time.</li>
+            </ul>
+            <p class="card-link"><a href="https://github.com/joshsnopkowski-dev/Xrpl-books" target="_blank" rel="noopener noreferrer">Get xrpl-compliance-export on GitHub<span class="sr-only"> (opens in a new tab)</span></a></p>
+          </article>
+          <article class="card" aria-labelledby="t3">
+            <p class="tag">Open source · MIT · Testnet</p>
+            <h3 id="t3"><code>pdfua-x402-api</code></h3>
+            <p class="card-sub">Dual-Rail PDF/UA-1 Accessibility Validator API</p>
+            <ul>
+              <li>Wraps veraPDF and returns structured PDF/UA-1 JSON: compliant flag, passed and failed rule and check counts, and top failures by clause.</li>
+              <li>Rail 1: x402 v2 <code>HTTP 402</code> payment gating on XRPL Testnet (<code>xrpl:1</code>), with invoice binding and replay protection.</li>
+              <li>Rail 2: a local API-key bypass stub for card/Stripe-style access (no live Stripe keys).</li>
+              <li>Checks upload size and PDF magic bytes; rejects non-PDF uploads with <code>400</code>.</li>
+            </ul>
+            <p class="card-link"><a href="https://github.com/joshsnopkowski-dev/Xrpl-books" target="_blank" rel="noopener noreferrer">Get pdfua-x402-api on GitHub<span class="sr-only"> (opens in a new tab)</span></a></p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="samples" class="section section-alt" aria-labelledby="samples-title">
+      <div class="container">
+        <h2 id="samples-title">Sample output</h2>
+        <p>Need the details? Read how <a href="/rlusd-reconciliation-csv/">RLUSD &amp; XRP reconciliation CSVs</a> keep DestinationTag, SourceTag, InvoiceID and decoded Memos.</p>
+        <p class="label-note"><strong>Real XRPL Testnet verification output from Dec 21, 2026.</strong> Invoice names and customers are synthetic test data. Hashes and addresses are shortened with “…” in the tables; the downloadable files contain the full values.</p>
+        <div class="tabs" data-tabs>
+          <div class="tablist" role="tablist" aria-label="Sample outputs by tool">
+            <button role="tab" id="tab-rec" aria-controls="panel-rec" aria-selected="true">xrpl-reconcile</button>
+            <button role="tab" id="tab-comp" aria-controls="panel-comp" aria-selected="false" tabindex="-1">xrpl-compliance-export</button>
+            <button role="tab" id="tab-pdf" aria-controls="panel-pdf" aria-selected="false" tabindex="-1">pdfua-x402-api</button>
+          </div>
+
+          <div role="tabpanel" id="panel-rec" aria-labelledby="tab-rec" tabindex="0">
+            <h3>Reconciliation report</h3>
+            <p>20 synthetic invoices checked against 24 exported Testnet payments: 16 exact_match, 2 underpaid, 1 overpaid, 1 missing, 3 unmatched_payment.</p>
+            <div class="table-wrap" tabindex="0" role="region" aria-label="reconciliation.csv — XRPL Testnet merchant rEXa6j7EfSLCdD4b55ZcK9m2dDH1kaDHMW, ledgers 683499–683542"><table>
+<caption>reconciliation.csv — XRPL Testnet merchant rEXa6j7EfSLCdD4b55ZcK9m2dDH1kaDHMW, ledgers 683499–683542</caption>
+<thead><tr><th scope="col">status</th><th scope="col">invoice_id</th><th scope="col">currency</th><th scope="col">expected_amount</th><th scope="col">received_amount</th><th scope="col">delta</th><th scope="col">destination_tag</th><th scope="col">tx_hashes</th><th scope="col">ledger_indices</th><th scope="col">payment_count</th><th scope="col">notes</th><th scope="col">customer</th></tr></thead><tbody>
+<tr><td><span class="badge badge-exact_match">exact_match</span></td><td>INV-2026-1001</td><td>XRP</td><td>1.5</td><td>1.5</td><td>0</td><td>1001</td><td><code title="9AFF845CF260FEAF8538C8C80FBA6BCC2D8A3B8F2344BE23592C0F7D771ACEB8">9AFF845CF2…</code></td><td>683507</td><td>1</td><td></td><td>Northstar Bakery</td></tr>
+<tr><td><span class="badge badge-exact_match">exact_match</span></td><td>INV-2026-1002</td><td>XRP</td><td>2.25</td><td>2.25</td><td>0</td><td>1002</td><td><code title="912AD34E910BD788104074BD79AF7D5A8587CD3C49F75F2746FC8D1B7FBBB02A">912AD34E91…</code></td><td>683509</td><td>1</td><td></td><td>Harbor Hardware</td></tr>
+<tr><td><span class="badge badge-exact_match">exact_match</span></td><td>INV-2026-1003</td><td>XRP</td><td>3</td><td>3</td><td>0</td><td>1003</td><td><code title="5F347DE411F62A591CE2E8815F62529231487387E5A0B1982AD88EC143193A32">5F347DE411…</code></td><td>683511</td><td>1</td><td></td><td>Lakeview Print</td></tr>
+<tr><td><span class="badge badge-exact_match">exact_match</span></td><td>INV-2026-1004</td><td>XRP</td><td>0.75</td><td>0.75</td><td>0</td><td>1004</td><td><code title="2DCD58EEE07FE3A0B53110CDDFA4B2E186E23DE11801A9B855753E3DFC344419">2DCD58EEE0…</code></td><td>683512</td><td>1</td><td></td><td>Canal Logistics</td></tr>
+<tr><td><span class="badge badge-exact_match">exact_match</span></td><td>INV-2026-1005</td><td>XRP</td><td>1.1</td><td>1.1</td><td>0</td><td>1005</td><td><code title="B9A1D28ED9D95E9B10D36C2DAB2475D46F3056F52483D562319E6441B089B99B">B9A1D28ED9…</code></td><td>683513</td><td>1</td><td></td><td>Pinecone Coffee</td></tr>
+<tr><td><span class="badge badge-exact_match">exact_match</span></td><td>INV-2026-1006</td><td>XRP</td><td>2</td><td>2</td><td>0</td><td>1006</td><td><code title="3520FDD68BD75A371E5C5146F2F347566575A78598D7C7064D93563FB5CE7055">3520FDD68B…</code></td><td>683514</td><td>1</td><td></td><td>Redwood Design</td></tr>
+<tr><td><span class="badge badge-exact_match">exact_match</span></td><td>INV-2026-1007</td><td>XRP</td><td>1.25</td><td>1.25</td><td>0</td><td>1007</td><td><code title="16658736BF99E73519B211A106A84827637078FB80A1779BAF617C30B0B6703E">16658736BF…</code></td><td>683515</td><td>1</td><td></td><td>Summit Plumbing</td></tr>
+<tr><td><span class="badge badge-exact_match">exact_match</span></td><td>INV-2026-1008</td><td>XRP</td><td>0.5</td><td>0.5</td><td>0</td><td>1008</td><td><code title="41DA155835CB6454ED209788E5ECC0CAAC6682800B013B6F3783C136342B9C35">41DA155835…</code></td><td>683517</td><td>1</td><td></td><td>Maple Lawn Care</td></tr>
+<tr><td><span class="badge badge-exact_match">exact_match</span></td><td>INV-2026-2001</td><td>XRP</td><td>1.75</td><td>1.75</td><td>0</td><td></td><td><code title="8CAE80652FC210CDC0A2539A2819B632954F1378A3435C772ECB21D7479B58BC">8CAE80652F…</code></td><td>683518</td><td>1</td><td></td><td>Cedar Dental</td></tr>
+<tr><td><span class="badge badge-exact_match">exact_match</span></td><td>INV-2026-2002</td><td>XRP</td><td>2.5</td><td>2.5</td><td>0</td><td></td><td><code title="694A98F835BFD2BE503A60D479402D002E2EFC3981D3660FE85631C36F24FFE1">694A98F835…</code></td><td>683519</td><td>1</td><td></td><td>Oakridge Vet</td></tr>
+<tr><td><span class="badge badge-exact_match">exact_match</span></td><td>INV-2026-2003</td><td>XRP</td><td>0.9</td><td>0.9</td><td>0</td><td></td><td><code title="E63388C3A93BFAADC19C2A485EFAD945A78C0EA7672C010424B82E9CE5452FAE">E63388C3A9…</code></td><td>683520</td><td>1</td><td></td><td>Birch Studio</td></tr>
+<tr><td><span class="badge badge-exact_match">exact_match</span></td><td>INV-2026-3001</td><td>RLUSD</td><td>25</td><td>25</td><td>0</td><td>3001</td><td><code title="ADD335D40FF29BDEF2A77A3EFA6341B0720E48866A07D04140B1E86A0555E434">ADD335D40F…</code></td><td>683522</td><td>1</td><td></td><td>Acme Freight</td></tr>
+<tr><td><span class="badge badge-exact_match">exact_match</span></td><td>INV-2026-3002</td><td>RLUSD</td><td>40.5</td><td>40.5</td><td>0</td><td>3002</td><td><code title="F4168B593D6E829E198C76EC244821164C7F407F7AD62AC5D223A7969EC18257">F4168B593D…</code></td><td>683524</td><td>1</td><td></td><td>Beacon Supply</td></tr>
+<tr><td><span class="badge badge-exact_match">exact_match</span></td><td>INV-2026-3003</td><td>RLUSD</td><td>15</td><td>15</td><td>0</td><td></td><td><code title="377209904B222A9CF98549A4F75479597DE2FE5ED1EC4381DE2DAC7206631A8D">377209904B…</code></td><td>683526</td><td>1</td><td></td><td>Crestline Media</td></tr>
+<tr><td><span class="badge badge-exact_match">exact_match</span></td><td>INV-2026-3004</td><td>RLUSD</td><td>12.75</td><td>12.75</td><td>0</td><td></td><td><code title="5D22591FBAD3061A07946FD27E8A0DF571A71097942AEC0E83A1688AD7501372">5D22591FBA…</code></td><td>683528</td><td>1</td><td></td><td>Delta Optics</td></tr>
+<tr><td><span class="badge badge-underpaid">underpaid</span></td><td>INV-2026-4001</td><td>XRP</td><td>5</td><td>3.5</td><td>-1.5</td><td>4001</td><td><code title="6978CADE177AACA9A7B67A998A5C2F255452DCE788A7294666F16D2A3D9289F3">6978CADE17…</code></td><td>683530</td><td>1</td><td>short_by_1.5_XRP</td><td>Elm Auto</td></tr>
+<tr><td><span class="badge badge-underpaid">underpaid</span></td><td>INV-2026-4002</td><td>RLUSD</td><td>30</td><td>22.5</td><td>-7.5</td><td>4002</td><td><code title="161F326EEBBF28AB89EAB1AC582ABAD95728E3D0620D19DE71F01501A77220F4">161F326EEB…</code></td><td>683532</td><td>1</td><td>short_by_7.5_RLUSD</td><td>Foxtrot Labs</td></tr>
+<tr><td><span class="badge badge-overpaid">overpaid</span></td><td>INV-2026-5001</td><td>XRP</td><td>2</td><td>2.75</td><td>0.75</td><td>5001</td><td><code title="934EA30F7C244E063335B457E0672D7C40C985102E4835E461C6270410BD47A0">934EA30F7C…</code></td><td>683534</td><td>1</td><td>over_by_0.75_XRP</td><td>Granite Roof</td></tr>
+<tr><td><span class="badge badge-exact_match">exact_match</span></td><td>INV-2026-6001</td><td>XRP</td><td>3</td><td>3</td><td>0</td><td>6001</td><td><code title="43C80EFE65A933318FBFC461B77609C955D6D1A797464DE910BB3DA5DCF2C15C">43C80EFE65…</code><br><code title="A9D79B7A79DAD7454B1ED5F32A51574810F91DFBB9360657361F68F717780954">A9D79B7A79…</code></td><td>683535; 683537</td><td>2</td><td>multiple_payments (2)</td><td>Horizon Glass</td></tr>
+<tr><td><span class="badge badge-missing">missing</span></td><td>INV-2026-7001</td><td>XRP</td><td>4.5</td><td>0</td><td>-4.5</td><td>7001</td><td></td><td></td><td>0</td><td>no_matching_payment</td><td>Ivory Florist</td></tr>
+<tr><td><span class="badge badge-unmatched_payment">unmatched_payment</span></td><td></td><td>XRP</td><td>0</td><td>100</td><td>100</td><td></td><td><code title="571654CBBFA343E0A715F1DC9DD118A10B78061A45D3C4F3385B2FF72F8D0796">571654CBBF…</code></td><td>683499</td><td>1</td><td>missing_tag_and_invoice_id</td><td>rJjHYTCPpNA3qAM8ZpCDtip3a8xg7B8PFo</td></tr>
+<tr><td><span class="badge badge-unmatched_payment">unmatched_payment</span></td><td></td><td>XRP</td><td>0</td><td>0.88</td><td>0.88</td><td></td><td><code title="F04439C54144FF7030559BA5BF99EE0D8C950B4F1B7A338AC8F9661B4AF39107">F04439C541…</code></td><td>683539</td><td>1</td><td>missing_tag_and_invoice_id</td><td>rHPjxnPG8d5m73Ai6FTu5A6dpECxWB8jyQ</td></tr>
+<tr><td><span class="badge badge-unmatched_payment">unmatched_payment</span></td><td></td><td>XRP</td><td>0</td><td>1.23</td><td>1.23</td><td>999999</td><td><code title="A46CA5D49DA10C806D1DF24747D363A39FB90A405AEDC380B2A441B4551233BD">A46CA5D49D…</code></td><td>683540</td><td>1</td><td>unknown_destination_tag (999999)</td><td>rHPjxnPG8d5m73Ai6FTu5A6dpECxWB8jyQ</td></tr>
+</tbody></table></div>
+            <h3>Transactions export</h3>
+            <p class="fineprint">Scroll sideways inside a table to see every column. Full values are in the downloadable files.</p>
+            <p>Every payment keeps its DestinationTag, SourceTag, InvoiceID, decoded memo (UTF-8 and hex), and delivered amount by currency, including test-RLUSD.</p>
+            <div class="table-wrap" tabindex="0" role="region" aria-label="transactions.csv — all 24 Payment rows exported for the Testnet merchant (hashes and addresses shortened with …)"><table>
+<caption>transactions.csv — all 24 Payment rows exported for the Testnet merchant (hashes and addresses shortened with …)</caption>
+<thead><tr><th scope="col">tx_hash</th><th scope="col">ledger_index</th><th scope="col">direction</th><th scope="col">currency</th><th scope="col">delivered_amount</th><th scope="col">destination_tag</th><th scope="col">source_tag</th><th scope="col">invoice_id</th><th scope="col">memo_utf8</th><th scope="col">memo_hex</th><th scope="col">timestamp_et</th><th scope="col">counterparty</th></tr></thead><tbody>
+<tr><td><code title="571654CBBFA343E0A715F1DC9DD118A10B78061A45D3C4F3385B2FF72F8D0796">571654CBBF…</code></td><td>683499</td><td>incoming</td><td>XRP</td><td>100</td><td></td><td></td><td></td><td></td><td></td><td>2026-12-21 16:30:30 EST</td><td><code title="rJjHYTCPpNA3qAM8ZpCDtip3a8xg7B8PFo">rJjHYTCPpN…</code></td></tr>
+<tr><td><code title="9AFF845CF260FEAF8538C8C80FBA6BCC2D8A3B8F2344BE23592C0F7D771ACEB8">9AFF845CF2…</code></td><td>683507</td><td>incoming</td><td>XRP</td><td>1.5</td><td>1001</td><td>5000</td><td></td><td>[invoice] Payment for INV-2026-1001 (Northstar Bakery)</td><td>type=696E766F696365:data=5061796D656E7420666F7220494E562D323032362D3130303120284E6F727468737461722042616B65727929</td><td>2026-12-21 16:31:01 EST</td><td><code title="rhET91zuho4NF8fAqGZ38rnbU9ZSjzwaxW">rhET91zuho…</code></td></tr>
+<tr><td><code title="912AD34E910BD788104074BD79AF7D5A8587CD3C49F75F2746FC8D1B7FBBB02A">912AD34E91…</code></td><td>683509</td><td>incoming</td><td>XRP</td><td>2.25</td><td>1002</td><td>5001</td><td></td><td>[invoice] Payment for INV-2026-1002 (Harbor Hardware)</td><td>type=696E766F696365:data=5061796D656E7420666F7220494E562D323032362D313030322028486172626F7220486172647761726529</td><td>2026-12-21 16:31:10 EST</td><td><code title="rHPjxnPG8d5m73Ai6FTu5A6dpECxWB8jyQ">rHPjxnPG8d…</code></td></tr>
+<tr><td><code title="5F347DE411F62A591CE2E8815F62529231487387E5A0B1982AD88EC143193A32">5F347DE411…</code></td><td>683511</td><td>incoming</td><td>XRP</td><td>3</td><td>1003</td><td>5002</td><td></td><td>[invoice] Payment for INV-2026-1003 (Lakeview Print)</td><td>type=696E766F696365:data=5061796D656E7420666F7220494E562D323032362D3130303320284C616B6576696577205072696E7429</td><td>2026-12-21 16:31:12 EST</td><td><code title="rhET91zuho4NF8fAqGZ38rnbU9ZSjzwaxW">rhET91zuho…</code></td></tr>
+<tr><td><code title="2DCD58EEE07FE3A0B53110CDDFA4B2E186E23DE11801A9B855753E3DFC344419">2DCD58EEE0…</code></td><td>683512</td><td>incoming</td><td>XRP</td><td>0.75</td><td>1004</td><td>5003</td><td></td><td>[invoice] Payment for INV-2026-1004 (Canal Logistics)</td><td>type=696E766F696365:data=5061796D656E7420666F7220494E562D323032362D31303034202843616E616C204C6F6769737469637329</td><td>2026-12-21 16:31:20 EST</td><td><code title="rHPjxnPG8d5m73Ai6FTu5A6dpECxWB8jyQ">rHPjxnPG8d…</code></td></tr>
+<tr><td><code title="B9A1D28ED9D95E9B10D36C2DAB2475D46F3056F52483D562319E6441B089B99B">B9A1D28ED9…</code></td><td>683513</td><td>incoming</td><td>XRP</td><td>1.1</td><td>1005</td><td>5004</td><td></td><td>[invoice] Payment for INV-2026-1005 (Pinecone Coffee)</td><td>type=696E766F696365:data=5061796D656E7420666F7220494E562D323032362D31303035202850696E65636F6E6520436F6666656529</td><td>2026-12-21 16:31:21 EST</td><td><code title="rhET91zuho4NF8fAqGZ38rnbU9ZSjzwaxW">rhET91zuho…</code></td></tr>
+<tr><td><code title="3520FDD68BD75A371E5C5146F2F347566575A78598D7C7064D93563FB5CE7055">3520FDD68B…</code></td><td>683514</td><td>incoming</td><td>XRP</td><td>2</td><td>1006</td><td>5005</td><td></td><td>[invoice] Payment for INV-2026-1006 (Redwood Design)</td><td>type=696E766F696365:data=5061796D656E7420666F7220494E562D323032362D313030362028526564776F6F642044657369676E29</td><td>2026-12-21 16:31:22 EST</td><td><code title="rHPjxnPG8d5m73Ai6FTu5A6dpECxWB8jyQ">rHPjxnPG8d…</code></td></tr>
+<tr><td><code title="16658736BF99E73519B211A106A84827637078FB80A1779BAF617C30B0B6703E">16658736BF…</code></td><td>683515</td><td>incoming</td><td>XRP</td><td>1.25</td><td>1007</td><td>5006</td><td></td><td>[invoice] Payment for INV-2026-1007 (Summit Plumbing)</td><td>type=696E766F696365:data=5061796D656E7420666F7220494E562D323032362D31303037202853756D6D697420506C756D62696E6729</td><td>2026-12-21 16:31:30 EST</td><td><code title="rhET91zuho4NF8fAqGZ38rnbU9ZSjzwaxW">rhET91zuho…</code></td></tr>
+<tr><td><code title="41DA155835CB6454ED209788E5ECC0CAAC6682800B013B6F3783C136342B9C35">41DA155835…</code></td><td>683517</td><td>incoming</td><td>XRP</td><td>0.5</td><td>1008</td><td>5007</td><td></td><td>[invoice] Payment for INV-2026-1008 (Maple Lawn Care)</td><td>type=696E766F696365:data=5061796D656E7420666F7220494E562D323032362D3130303820284D61706C65204C61776E204361726529</td><td>2026-12-21 16:31:32 EST</td><td><code title="rHPjxnPG8d5m73Ai6FTu5A6dpECxWB8jyQ">rHPjxnPG8d…</code></td></tr>
+<tr><td><code title="8CAE80652FC210CDC0A2539A2819B632954F1378A3435C772ECB21D7479B58BC">8CAE80652F…</code></td><td>683518</td><td>incoming</td><td>XRP</td><td>1.75</td><td></td><td></td><td><code title="19E2B05EFB5CB9E89A70478402D1CBEF64970181672084AB44C99A94D6E0F024">19E2B05EFB…</code></td><td>[ref] INV-2026-2001</td><td>type=726566:data=494E562D323032362D32303031</td><td>2026-12-21 16:31:40 EST</td><td><code title="rHPjxnPG8d5m73Ai6FTu5A6dpECxWB8jyQ">rHPjxnPG8d…</code></td></tr>
+<tr><td><code title="694A98F835BFD2BE503A60D479402D002E2EFC3981D3660FE85631C36F24FFE1">694A98F835…</code></td><td>683519</td><td>incoming</td><td>XRP</td><td>2.5</td><td></td><td></td><td><code title="46B6EA7993370563E9B5834EEA6EE908C1E2F3283594757FDA683E1D9D7F153E">46B6EA7993…</code></td><td>[ref] INV-2026-2002</td><td>type=726566:data=494E562D323032362D32303032</td><td>2026-12-21 16:31:41 EST</td><td><code title="rHPjxnPG8d5m73Ai6FTu5A6dpECxWB8jyQ">rHPjxnPG8d…</code></td></tr>
+<tr><td><code title="E63388C3A93BFAADC19C2A485EFAD945A78C0EA7672C010424B82E9CE5452FAE">E63388C3A9…</code></td><td>683520</td><td>incoming</td><td>XRP</td><td>0.9</td><td></td><td></td><td><code title="653204170C1E1C32C7D656A608A0862CA2C0F3EAEFBADB8ED2145001A21C5889">653204170C…</code></td><td>[ref] INV-2026-2003</td><td>type=726566:data=494E562D323032362D32303033</td><td>2026-12-21 16:31:42 EST</td><td><code title="rHPjxnPG8d5m73Ai6FTu5A6dpECxWB8jyQ">rHPjxnPG8d…</code></td></tr>
+<tr><td><code title="ADD335D40FF29BDEF2A77A3EFA6341B0720E48866A07D04140B1E86A0555E434">ADD335D40F…</code></td><td>683522</td><td>incoming</td><td>RLUSD</td><td>25</td><td>3001</td><td>8801</td><td></td><td>[rlusd-settlement] INV-2026-3001</td><td>type=726C7573642D736574746C656D656E74:data=494E562D323032362D33303031</td><td>2026-12-21 16:31:51 EST</td><td><code title="rhET91zuho4NF8fAqGZ38rnbU9ZSjzwaxW">rhET91zuho…</code></td></tr>
+<tr><td><code title="F4168B593D6E829E198C76EC244821164C7F407F7AD62AC5D223A7969EC18257">F4168B593D…</code></td><td>683524</td><td>incoming</td><td>RLUSD</td><td>40.5</td><td>3002</td><td>8801</td><td></td><td>[rlusd-settlement] INV-2026-3002</td><td>type=726C7573642D736574746C656D656E74:data=494E562D323032362D33303032</td><td>2026-12-21 16:32:00 EST</td><td><code title="rhET91zuho4NF8fAqGZ38rnbU9ZSjzwaxW">rhET91zuho…</code></td></tr>
+<tr><td><code title="377209904B222A9CF98549A4F75479597DE2FE5ED1EC4381DE2DAC7206631A8D">377209904B…</code></td><td>683526</td><td>incoming</td><td>RLUSD</td><td>15</td><td></td><td>8801</td><td><code title="CB81F87A7F05B77DE0A8171F769609D61176ED4BF96D083FC709B26E585860BB">CB81F87A7F…</code></td><td>[rlusd-settlement] INV-2026-3003</td><td>type=726C7573642D736574746C656D656E74:data=494E562D323032362D33303033</td><td>2026-12-21 16:32:02 EST</td><td><code title="rhET91zuho4NF8fAqGZ38rnbU9ZSjzwaxW">rhET91zuho…</code></td></tr>
+<tr><td><code title="5D22591FBAD3061A07946FD27E8A0DF571A71097942AEC0E83A1688AD7501372">5D22591FBA…</code></td><td>683528</td><td>incoming</td><td>RLUSD</td><td>12.75</td><td></td><td>8801</td><td><code title="CC8BC94DA57FBEA0DB07D1588B1C115B5EFADB76CDB63EED34EF15E470AB3899">CC8BC94DA5…</code></td><td>[rlusd-settlement] INV-2026-3004</td><td>type=726C7573642D736574746C656D656E74:data=494E562D323032362D33303034</td><td>2026-12-21 16:32:11 EST</td><td><code title="rhET91zuho4NF8fAqGZ38rnbU9ZSjzwaxW">rhET91zuho…</code></td></tr>
+<tr><td><code title="6978CADE177AACA9A7B67A998A5C2F255452DCE788A7294666F16D2A3D9289F3">6978CADE17…</code></td><td>683530</td><td>incoming</td><td>XRP</td><td>3.5</td><td>4001</td><td></td><td></td><td>[note] Partial payment 1</td><td>type=6E6F7465:data=5061727469616C207061796D656E742031</td><td>2026-12-21 16:32:20 EST</td><td><code title="rHPjxnPG8d5m73Ai6FTu5A6dpECxWB8jyQ">rHPjxnPG8d…</code></td></tr>
+<tr><td><code title="161F326EEBBF28AB89EAB1AC582ABAD95728E3D0620D19DE71F01501A77220F4">161F326EEB…</code></td><td>683532</td><td>incoming</td><td>RLUSD</td><td>22.5</td><td>4002</td><td></td><td></td><td></td><td></td><td>2026-12-21 16:32:30 EST</td><td><code title="rhET91zuho4NF8fAqGZ38rnbU9ZSjzwaxW">rhET91zuho…</code></td></tr>
+<tr><td><code title="934EA30F7C244E063335B457E0672D7C40C985102E4835E461C6270410BD47A0">934EA30F7C…</code></td><td>683534</td><td>incoming</td><td>XRP</td><td>2.75</td><td>5001</td><td></td><td></td><td></td><td></td><td>2026-12-21 16:32:32 EST</td><td><code title="rHPjxnPG8d5m73Ai6FTu5A6dpECxWB8jyQ">rHPjxnPG8d…</code></td></tr>
+<tr><td><code title="43C80EFE65A933318FBFC461B77609C955D6D1A797464DE910BB3DA5DCF2C15C">43C80EFE65…</code></td><td>683535</td><td>incoming</td><td>XRP</td><td>1.5</td><td>6001</td><td></td><td></td><td>Installment 1 of 2</td><td>data=496E7374616C6C6D656E742031206F662032</td><td>2026-12-21 16:32:40 EST</td><td><code title="rhET91zuho4NF8fAqGZ38rnbU9ZSjzwaxW">rhET91zuho…</code></td></tr>
+<tr><td><code title="A9D79B7A79DAD7454B1ED5F32A51574810F91DFBB9360657361F68F717780954">A9D79B7A79…</code></td><td>683537</td><td>incoming</td><td>XRP</td><td>1.5</td><td>6001</td><td></td><td></td><td>Installment 2 of 2</td><td>data=496E7374616C6C6D656E742032206F662032</td><td>2026-12-21 16:32:42 EST</td><td><code title="rhET91zuho4NF8fAqGZ38rnbU9ZSjzwaxW">rhET91zuho…</code></td></tr>
+<tr><td><code title="F04439C54144FF7030559BA5BF99EE0D8C950B4F1B7A338AC8F9661B4AF39107">F04439C541…</code></td><td>683539</td><td>incoming</td><td>XRP</td><td>0.88</td><td></td><td></td><td></td><td>&lt;binary:0xDEADBEEF0102FF&gt;</td><td>data=DEADBEEF0102FF</td><td>2026-12-21 16:32:51 EST</td><td><code title="rHPjxnPG8d5m73Ai6FTu5A6dpECxWB8jyQ">rHPjxnPG8d…</code></td></tr>
+<tr><td><code title="A46CA5D49DA10C806D1DF24747D363A39FB90A405AEDC380B2A441B4551233BD">A46CA5D49D…</code></td><td>683540</td><td>incoming</td><td>XRP</td><td>1.23</td><td>999999</td><td>4242</td><td></td><td></td><td></td><td>2026-12-21 16:32:52 EST</td><td><code title="rHPjxnPG8d5m73Ai6FTu5A6dpECxWB8jyQ">rHPjxnPG8d…</code></td></tr>
+<tr><td><code title="41BE11C0AD53F586A669E949EFE4F7B802CFA1714A8694306F935EAFE66ED8E0">41BE11C0AD…</code></td><td>683542</td><td>outgoing</td><td>XRP</td><td>0.5</td><td></td><td></td><td></td><td>[refund] Vendor rebate</td><td>type=726566756E64:data=56656E646F7220726562617465</td><td>2026-12-21 16:33:01 EST</td><td><code title="rHPjxnPG8d5m73Ai6FTu5A6dpECxWB8jyQ">rHPjxnPG8d…</code></td></tr>
+</tbody></table></div>
+            <p class="downloads">Download: <a href="/samples/reconciliation.csv" download>reconciliation.csv</a> · <a href="/samples/transactions.csv" download>transactions.csv</a> · <a href="/samples/proof-of-payment.md" download>proof-of-payment.md</a> · <a href="/samples/summary.json" download>summary.json</a> · <a href="/samples/invoices.csv" download>invoices.csv</a></p>
+          </div>
+
+          <div role="tabpanel" id="panel-comp" aria-labelledby="tab-comp" tabindex="0" hidden>
+            <h3>Compliance export</h3>
+            <p>Created on XRPL Testnet: CredentialCreate + CredentialAccept, MPTokenIssuanceCreate + MPTokenAuthorize + MPT Payment, and PermissionedDomainSet. Exported at ledger 683634 (ledger hash <code>910FB1ABF223298D3C747B0E940C65B5BD52200AB8769D23FFB8318A5648E9D1</code>).</p>
+            <div class="table-wrap" tabindex="0" role="region" aria-label="credentials.csv"><table>
+<caption>credentials.csv</caption>
+<thead><tr><th scope="col">subject</th><th scope="col">issuer</th><th scope="col">credential_type_utf8</th><th scope="col">credential_type_hex</th><th scope="col">accepted</th><th scope="col">expiration_utc</th><th scope="col">expiration_et</th><th scope="col">uri_utf8</th><th scope="col">flags_decoded</th></tr></thead><tbody>
+<tr><td>rwC4R5XhGmb22NXfBWbyNEGUVkAjy7Q7Ax</td><td>rhcS3u4iwzTTKTkKb6ahDFyJeNPRiXyCWt</td><td>KYC_VERIFIED</td><td>4B59435F5645524946494544</td><td>True</td><td>2027-12-21T21:37:07.000Z</td><td>2027-12-21 16:37:07 EST</td><td>https://example.org/credentials/kyc-verified-v1</td><td>lsfAccepted</td></tr>
+</tbody></table></div>
+            <div class="table-wrap" tabindex="0" role="region" aria-label="mpt-issuances.csv"><table>
+<caption>mpt-issuances.csv</caption>
+<thead><tr><th scope="col">mpt_issuance_id</th><th scope="col">issuer</th><th scope="col">asset_scale</th><th scope="col">max_amount</th><th scope="col">outstanding_amount</th><th scope="col">transfer_fee</th><th scope="col">metadata_utf8</th><th scope="col">flags_decoded</th></tr></thead><tbody>
+<tr><td>000A6E65279BEB305BBAFBF68E476BB1652090CBFBE2E26B</td><td>rhcS3u4iwzTTKTkKb6ahDFyJeNPRiXyCWt</td><td>2</td><td>1000000</td><td>25000</td><td>50</td><td>{&quot;ticker&quot;:&quot;TBILL26&quot;,&quot;name&quot;:&quot;Synthetic Testnet T-Bill&quot;}</td><td>lsfMPTCanLock|lsfMPTRequireAuth|lsfMPTCanTransfer|lsfMPTCanClawback</td></tr>
+</tbody></table></div>
+            <div class="table-wrap" tabindex="0" role="region" aria-label="mpt-tokens.csv"><table>
+<caption>mpt-tokens.csv</caption>
+<thead><tr><th scope="col">account</th><th scope="col">mpt_issuance_id</th><th scope="col">mpt_amount</th><th scope="col">locked</th><th scope="col">authorized</th><th scope="col">flags_decoded</th></tr></thead><tbody>
+<tr><td>rwC4R5XhGmb22NXfBWbyNEGUVkAjy7Q7Ax</td><td>000A6E65279BEB305BBAFBF68E476BB1652090CBFBE2E26B</td><td>25000</td><td>False</td><td>True</td><td>lsfMPTAuthorized</td></tr>
+</tbody></table></div>
+            <div class="table-wrap" tabindex="0" role="region" aria-label="permissioned-domains.csv"><table>
+<caption>permissioned-domains.csv</caption>
+<thead><tr><th scope="col">domain_id</th><th scope="col">owner</th><th scope="col">sequence</th><th scope="col">accepted_credentials_count</th><th scope="col">accepted_credentials_summary</th></tr></thead><tbody>
+<tr><td>1F2E54D56ED033733ABB0A08B142B9A4680D59B5BC7A9D638531F4FD74108CD8</td><td>rhcS3u4iwzTTKTkKb6ahDFyJeNPRiXyCWt</td><td>683624</td><td>1</td><td>rhcS3u4iwzTTKTkKb6ahDFyJeNPRiXyCWt:KYC_VERIFIED</td></tr>
+</tbody></table></div>
+            <h3>JSON report (metadata excerpt)</h3>
+            <pre><code>{
+  &quot;metadata&quot;: {
+    &quot;network&quot;: &quot;testnet&quot;,
+    &quot;accounts&quot;: [
+      &quot;rhcS3u4iwzTTKTkKb6ahDFyJeNPRiXyCWt&quot;,
+      &quot;rwC4R5XhGmb22NXfBWbyNEGUVkAjy7Q7Ax&quot;
+    ],
+    &quot;ledger_index&quot;: 683634,
+    &quot;ledger_hash&quot;: &quot;910FB1ABF223298D3C747B0E940C65B5BD52200AB8769D23FFB8318A5648E9D1&quot;,
+    &quot;queried_at_utc&quot;: &quot;2026-12-21T21:37:49.620Z&quot;,
+    &quot;queried_at_et&quot;: &quot;2026-12-21 16:37:49 EST&quot;,
+    &quot;account_summaries&quot;: [
+      {
+        &quot;account&quot;: &quot;rhcS3u4iwzTTKTkKb6ahDFyJeNPRiXyCWt&quot;,
+        &quot;balance_drops&quot;: &quot;99999940&quot;,
+        &quot;owner_count&quot;: 2,
+        &quot;total_objects_scanned&quot;: 3
+      },
+      {
+        &quot;account&quot;: &quot;rwC4R5XhGmb22NXfBWbyNEGUVkAjy7Q7Ax&quot;,
+        &quot;balance_drops&quot;: &quot;99999976&quot;,
+        &quot;owner_count&quot;: 2,
+        &quot;total_objects_scanned&quot;: 2
+      }
+    ]
+  },
+  &quot;counts&quot;: {
+    &quot;credentials&quot;: 1,
+    &quot;mpt_issuances&quot;: 1,
+    &quot;mpt_tokens&quot;: 1,
+    &quot;permissioned_domains&quot;: 1,
+    &quot;total&quot;: 4
+  },
+  &quot;permissioned_domains&quot;: [
+    {
+      &quot;object_type&quot;: &quot;PermissionedDomain&quot;,
+      &quot;domain_id&quot;: &quot;1F2E54D56ED033733ABB0A08B142B9A4680D59B5BC7A9D638531F4FD74108CD8&quot;,
+      &quot;ledger_index&quot;: 683634,
+      &quot;owner&quot;: &quot;rhcS3u4iwzTTKTkKb6ahDFyJeNPRiXyCWt&quot;,
+      &quot;sequence&quot;: 683624,
+      &quot;accepted_credentials_count&quot;: 1,
+      &quot;accepted_credentials_summary&quot;: &quot;rhcS3u4iwzTTKTkKb6ahDFyJeNPRiXyCWt:KYC_VERIFIED&quot;,
+      &quot;accepted_credentials&quot;: [
+        {
+          &quot;issuer&quot;: &quot;rhcS3u4iwzTTKTkKb6ahDFyJeNPRiXyCWt&quot;,
+          &quot;credential_type_utf8&quot;: &quot;KYC_VERIFIED&quot;,
+          &quot;credential_type_hex&quot;: &quot;4B59435F5645524946494544&quot;
+        }
+      ]
+    }
+  ]
+}</code></pre>
+            <p class="downloads">Download: <a href="/samples/compliance-report.json" download>compliance-report.json</a> · <a href="/samples/credentials.csv" download>credentials.csv</a> · <a href="/samples/mpt-issuances.csv" download>mpt-issuances.csv</a> · <a href="/samples/mpt-tokens.csv" download>mpt-tokens.csv</a> · <a href="/samples/permissioned-domains.csv" download>permissioned-domains.csv</a></p>
+          </div>
+
+          <div role="tabpanel" id="panel-pdf" aria-labelledby="tab-pdf" tabindex="0" hidden>
+            <h3>1. Unpaid request → HTTP 402 with x402 challenge</h3>
+            <pre><code>HTTP/1.1 402 Payment Required
+PAYMENT-REQUIRED: &lt;base64 JSON below&gt;
+
+{
+  &quot;x402Version&quot;: 2,
+  &quot;error&quot;: &quot;Payment required to validate PDF/UA-1 document&quot;,
+  &quot;resource&quot;: {
+    &quot;url&quot;: &quot;/validate&quot;,
+    &quot;description&quot;: &quot;PDF/UA-1 accessibility validation via veraPDF&quot;,
+    &quot;mimeType&quot;: &quot;application/json&quot;
+  },
+  &quot;accepts&quot;: [
+    {
+      &quot;scheme&quot;: &quot;exact&quot;,
+      &quot;network&quot;: &quot;xrpl:1&quot;,
+      &quot;asset&quot;: &quot;XRP&quot;,
+      &quot;payTo&quot;: &quot;rwT9DzLqMzKveZZMUi3xT3koSDcw9bCmQB&quot;,
+      &quot;amount&quot;: &quot;10000&quot;,
+      &quot;maxTimeoutSeconds&quot;: 600,
+      &quot;extra&quot;: {
+        &quot;sourceTag&quot;: 20260601,
+        &quot;invoiceId&quot;: &quot;PDFUA-1797889267960-C779B6E7&quot;,
+        &quot;facilitatorUrl&quot;: &quot;https://xrpl-facilitator-testnet.t54.ai&quot;
+      }
+    }
+  ]
+}</code></pre>
+            <h3>2. Signed Testnet payment → HTTP 200 with veraPDF PDF/UA-1 report</h3>
+            <pre><code>HTTP/1.1 200 OK
+
+{
+  &quot;filename&quot;: &quot;upload.pdf&quot;,
+  &quot;compliant&quot;: false,
+  &quot;profile&quot;: &quot;PDF/UA-1&quot;,
+  &quot;verapdf_version&quot;: &quot;1.30.4&quot;,
+  &quot;passed_rules&quot;: 96,
+  &quot;failed_rules&quot;: 10,
+  &quot;passed_checks&quot;: 1317,
+  &quot;failed_checks&quot;: 3291,
+  &quot;top_failures&quot;: [
+    {
+      &quot;clause&quot;: &quot;7.1&quot;,
+      &quot;test_number&quot;: 3,
+      &quot;description&quot;: &quot;Content shall be marked as Artifact or tagged as real content&quot;,
+      &quot;failed_checks&quot;: 1638
+    },
+    {
+      &quot;clause&quot;: &quot;7.2&quot;,
+      &quot;test_number&quot;: 34,
+      &quot;description&quot;: &quot;Natural language for text in page content shall be determined&quot;,
+      &quot;failed_checks&quot;: 1601
+    },
+    {
+      &quot;clause&quot;: &quot;7.18.5&quot;,
+      &quot;test_number&quot;: 1,
+      &quot;description&quot;: &quot;Links shall be tagged according to ISO 32000-1:2008, 14.8.4.4.2, Link Element&quot;,
+      &quot;failed_checks&quot;: 14
+    },
+    &quot;… 7 more rules in pdfua-200-x402-report.json&quot;
+  ],
+  &quot;payment_rail&quot;: &quot;x402-xrpl-testnet&quot;,
+  &quot;tx_hash&quot;: &quot;1D7D0873CF9C2E072E6D14558C3EAD78281EA36472755E13743E60FF8D79E89A&quot;,
+  &quot;ledger_index&quot;: 683701,
+  &quot;settlement_mode&quot;: &quot;xrpl-testnet-direct&quot;
+}</code></pre>
+            <h3>3. Replay of the same payment → rejected</h3>
+            <p>A second request reusing the same <code>PAYMENT-SIGNATURE</code> is rejected with <code>HTTP 409</code>.</p>
+            <h3>4. API-key bypass stub → HTTP 200</h3>
+            <pre><code>{
+  &quot;filename&quot;: &quot;upload.pdf&quot;,
+  &quot;file_size_bytes&quot;: 74101,
+  &quot;compliant&quot;: true,
+  &quot;profile&quot;: &quot;PDF/UA-1&quot;,
+  &quot;verapdf_version&quot;: &quot;1.30.4&quot;,
+  &quot;passed_rules&quot;: 106,
+  &quot;failed_rules&quot;: 0,
+  &quot;passed_checks&quot;: 26006,
+  &quot;failed_checks&quot;: 0,
+  &quot;top_failures&quot;: [],
+  &quot;payment_rail&quot;: &quot;api-key-stub&quot;,
+  &quot;tx_hash&quot;: null
+}</code></pre>
+            <p class="downloads">Download: <a href="/samples/pdfua-402-challenge.json" download>402-challenge.json</a> · <a href="/samples/pdfua-200-x402-report.json" download>200-x402-report.json</a> · <a href="/samples/pdfua-200-apikey-report.json" download>200-apikey-report.json</a></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing" class="section" aria-labelledby="pricing-title">
+      <div class="container">
+        <h2 id="pricing-title">Pricing preview</h2>
+        <p>Nothing is for sale yet. The paid tiers below are plans, with no checkout.</p>
+        <div class="grid-3">
+          <article class="card price">
+            <h3>Open-Source CLI</h3>
+            <p class="amount">$0 <span>MIT License</span></p>
+            <p>Full local CLI and library for <code>xrpl-reconcile</code>, <code>xrpl-compliance-export</code> and <code>pdfua-x402-api</code>.</p>
+            <p class="status-pill">Available on GitHub · MIT</p>
+            <a class="btn btn-secondary" href="https://github.com/joshsnopkowski-dev/Xrpl-books" target="_blank" rel="noopener noreferrer">View source on GitHub<span class="sr-only"> (opens in a new tab)</span></a>
+          </article>
+          <article class="card price">
+            <h3>Accounting Templates</h3>
+            <p class="amount">Planned paid add-on</p>
+            <p>QuickBooks / Xero mapping packs for the reconciliation CSV.</p>
+            <p class="status-pill">Coming Soon / Waitlist</p>
+            <a class="btn btn-secondary" href="#waitlist">Join waitlist</a>
+          </article>
+          <article class="card price">
+            <h3>Hosted SaaS</h3>
+            <p class="amount">Planned paid tier</p>
+            <p>Scheduled exports, webhooks and multi-wallet reconciliation.</p>
+            <p class="status-pill">Early-Access Waitlist</p>
+            <a class="btn btn-secondary" href="#waitlist">Join waitlist</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="section section-alt" aria-labelledby="faq-title">
+      <div class="container narrow">
+        <h2 id="faq-title">FAQ &amp; About</h2>
+        <details open>
+          <summary>Is XRPL Books affiliated with Ripple or the XRP Ledger Foundation?</summary>
+          <p>XRPL Books is an independent open-source and developer tools project, not affiliated with, endorsed by, or sponsored by Ripple Labs Inc. or the XRP Ledger Foundation. &ldquo;XRP&rdquo; is a registered trademark of the XRP Ledger Foundation. RLUSD is referenced only to describe the payments the tools can export.</p>
+        </details>
+        <details>
+          <summary>Does it ever touch private keys?</summary>
+          <p><code>xrpl-reconcile</code> and <code>xrpl-compliance-export</code> are read-only. They query public XRPL JSON-RPC nodes and never ask for, hold or sign with private keys or seeds.</p>
+        </details>
+        <details>
+          <summary>How does it handle RLUSD and partial payments?</summary>
+          <p>RLUSD's 40-character hex currency code (<code>524C555344…</code>) is decoded to <code>RLUSD</code> and the issuer is kept. Amounts come from <code>meta.delivered_amount</code>, so a partial payment is counted at what was actually delivered, not the requested <code>Amount</code>.</p>
+        </details>
+        <details>
+          <summary>How are payments matched to invoices?</summary>
+          <p>By the payment's <code>InvoiceID</code> (matched to the invoice hash, or to SHA-256 of the invoice ID) or by <code>DestinationTag</code>, with the currency required to match. Several payments to one invoice are summed; if the same full amount is paid more than once, the row gets a duplicate warning.</p>
+        </details>
+        <details>
+          <summary>What's free and what's paid?</summary>
+          <p>The CLIs and libraries are free and open source under the MIT License on <a href="https://github.com/joshsnopkowski-dev/Xrpl-books" target="_blank" rel="noopener noreferrer">GitHub<span class="sr-only"> (opens in a new tab)</span></a>. Accounting template packs and a hosted tier with scheduled exports, webhooks and multi-wallet reconciliation are planned paid options. Pricing isn't set, and nothing is on sale.</p>
+        </details>
+        <details>
+          <summary>Is the data on this page real?</summary>
+          <p>Yes. Every sample comes from our own XRPL Testnet verification runs on Dec 21, 2026. The wallets were funded by the free Testnet faucet, and the invoice names are synthetic test data. There are no customers or reviews yet.</p>
+        </details>
+      </div>
+    </section>
+
+    <section id="waitlist" class="section" aria-labelledby="waitlist-title">
+      <div class="container narrow">
+        <h2 id="waitlist-title">Join the early-access waitlist</h2>
+        <p>Tell us which tools you care about. Submitting opens your email app with a prefilled message to <a href="mailto:josh@xrplbooks.com">josh@xrplbooks.com</a>. Nothing is sent until you send that email.</p>
+        <!-- Backend-ready: when a Cloudflare Pages Function exists at /api/waitlist, set data-endpoint="/api/waitlist" and app.js will POST JSON there, falling back to mailto on failure. -->
+        <form id="waitlist-form" class="form" data-waitlist data-endpoint="" data-email="josh@xrplbooks.com" action="mailto:josh@xrplbooks.com" method="get" novalidate>
+          <div class="field">
+            <label for="wl-email">Email <span aria-hidden="true">*</span></label>
+            <input id="wl-email" name="email" type="email" autocomplete="email" required aria-describedby="wl-email-help">
+            <p id="wl-email-help" class="help">Used only to contact you about early access.</p>
+          </div>
+          <div class="field">
+            <label for="wl-role">I am a…</label>
+            <select id="wl-role" name="role">
+              <option value="">Choose one (optional)</option>
+              <option>Business accepting XRP or RLUSD</option>
+              <option>Accountant or bookkeeper</option>
+              <option>Developer</option>
+              <option>Compliance or audit team</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <fieldset class="field">
+            <legend>Interested in</legend>
+            <label class="check"><input type="checkbox" name="interest" value="xrpl-reconcile"> xrpl-reconcile</label>
+            <label class="check"><input type="checkbox" name="interest" value="xrpl-compliance-export"> xrpl-compliance-export</label>
+            <label class="check"><input type="checkbox" name="interest" value="pdfua-x402-api"> pdfua-x402-api</label>
+            <label class="check"><input type="checkbox" name="interest" value="accounting-templates"> Accounting templates (QuickBooks / Xero)</label>
+            <label class="check"><input type="checkbox" name="interest" value="hosted-saas"> Hosted SaaS</label>
+          </fieldset>
+          <div class="field">
+            <label for="wl-note">Note (optional)</label>
+            <textarea id="wl-note" name="note" rows="3" maxlength="1000"></textarea>
+          </div>
+          <p id="wl-consent" class="help">Used only to reply about early access; email <a href="mailto:josh@xrplbooks.com">josh@xrplbooks.com</a> anytime to delete. By emailing us, you consent to us replying about early access &mdash; see our <a href="/privacy/">Privacy Notice</a>.</p>
+          <button class="btn btn-primary" type="submit">Prepare Waitlist Email</button>
+          <noscript><p class="help">JavaScript is off. Email <a href="mailto:josh@xrplbooks.com?subject=XRPL%20Books%20waitlist">josh@xrplbooks.com</a> with the subject “XRPL Books waitlist”.</p></noscript>
+        </form>
+        <div id="wl-result" class="result" role="status" aria-live="polite" hidden>
+          <p id="wl-result-text" class="result-text"></p>
+          <p><a id="wl-mailto" class="btn btn-primary mailto-link" href="mailto:josh@xrplbooks.com">Open email app</a>
+             <button id="wl-copy" class="btn btn-secondary copy-btn" type="button">Copy email address</button></p>
+          <p class="help">Or email <strong>josh@xrplbooks.com</strong> directly.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p class="footer-brand"><svg class="logo" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="7" fill="#0b3b5c"/><path d="M7 8.5c3.2-1.2 6.3-.8 9 1.2 2.7-2 5.8-2.4 9-1.2v15c-3.2-1.2-6.3-.8-9 1.2-2.7-2-5.8-2.4-9-1.2z" fill="#ffffff"/><path d="M16 9.7v15" stroke="#0b3b5c" stroke-width="1.3"/><path d="M9.5 13h4M9.5 16h4M18.5 13h4M18.5 16h4M18.5 19h3" stroke="#1f7a8c" stroke-width="1.2" stroke-linecap="round"/></svg><span>XRPL Books</span> · <a href="mailto:josh@xrplbooks.com">josh@xrplbooks.com</a> · <a href="https://github.com/joshsnopkowski-dev/Xrpl-books" target="_blank" rel="noopener noreferrer">GitHub<span class="sr-only"> (opens in a new tab)</span></a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a> · <a href="/rlusd-reconciliation-csv/">RLUSD reconciliation CSV guide</a></p>
+      <p class="disclaimer">XRPL Books is an independent open-source and developer tools project, not affiliated with, endorsed by, or sponsored by Ripple Labs Inc. or the XRP Ledger Foundation. &ldquo;XRP&rdquo; is a registered trademark of the XRP Ledger Foundation.</p>
+      <p class="fineprint">Sample data: real XRPL Testnet verification output from Dec 21, 2026. Tools are provided as-is under the MIT License and are not accounting, tax or legal advice.</p>
+    </div>
+  </footer>
+</body>
+</html>

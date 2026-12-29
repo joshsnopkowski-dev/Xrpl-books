@@ -18,6 +18,7 @@ xrpl-suite/
 ├── xrpl-reconcile/           # Module 1: XRPL/RLUSD Business Reconciliation Kit (CLI + library)
 ├── pdfua-x402-api/           # Module 2: Dual-Rail PDF/UA-1 Validator API (x402 XRPL Testnet + API-Key stub)
 ├── xrpl-compliance-export/   # Module 3: Credentials, MPT & Permissioned Domain Compliance Exporter (CLI)
+├── site/                     # Static Cloudflare Pages site source
 ├── README.md
 ├── TEST-RESULTS.md
 └── LICENSE                   # MIT
@@ -27,7 +28,7 @@ xrpl-suite/
 
 ## Quickstart
 
-Requires **Node.js 22+** (tested on Node v24.24.0). For Module 2 (`pdfua-x402-api`), requires local `veraPDF` and Java 21 JRE (defaults to `/workspace/money/tools/verapdf/verapdf` and `/workspace/money/tools/jdk-21.0.13.1+2-jre`).
+Requires **Node.js 22+** (tested on Node v22.24.0). For Module 2 (`pdfua-x402-api`), requires local `veraPDF` and Java 21 JRE (defaults to `/workspace/money/tools/verapdf/verapdf` and `/workspace/money/tools/jdk-21.0.13.1+2-jre`).
 
 ```bash
 git clone https://github.com/joshsnopkowski-dev/Xrpl-books.git
@@ -36,18 +37,30 @@ npm install
 npm test
 ```
 
-`npm test` skips the PDF/UA end-to-end case when the local `veraPDF` binary is not installed.
+`npm test` currently reports 43 tests: 42 passed and 1 skipped when the local `veraPDF` binary is not installed. See [TEST-RESULTS.md](./TEST-RESULTS.md).
 
 ---
 
 ## Module 1 — `xrpl-reconcile`
 
-Read-only XRPL/RLUSD transaction exporter and invoice reconciliation engine. Preserves fields that ordinary XRPL CSV exporters omit: **DestinationTag, SourceTag, InvoiceID, decoded UTF-8 + raw hex Memos, currency/issuer (including RLUSD hex `524C555344...`), and strict `meta.delivered_amount`**.
+Read-only XRPL/RLUSD receipt exporter and invoice reconciliation engine. Preserves fields that ordinary XRPL CSV exporters omit: **DestinationTag, SourceTag, InvoiceID, decoded UTF-8 + raw hex Memos, currency/issuer (including RLUSD hex `524C555344...`), and strict delivered amounts**.
+
+Supported receipt types:
+- **Payment:** amount from `meta.delivered_amount`
+- **CheckCash:** amount from `meta.delivered_amount`; sender, Destination, DestinationTag, and InvoiceID from the DeletedNode `Check`; the CheckCash `Account` is the casher
+- **EscrowFinish:** Amount, sender, Destination, and DestinationTag from the DeletedNode `Escrow` (not `delivered_amount`, not the destination balance delta)
+- **EscrowCreate:** not exported as income
+- **EscrowCancel:** refund back to the original sender; not treated as invoice income
+- **PaymentChannelClaim:** receipt is the increase in the channel `Balance`; close-only or renew-only claims are not receipts
+
+`transactions.csv` includes `receipt_type` and `parent_batch_id` (`meta.ParentBatchID`). The exporter accepts `account_tx` rows (`meta` + `tx`), API v2 `tx_json`, and expanded ledger rows that name metadata `metaData`.
+
+On Mainnet, RLUSD invoice matching still requires issuer `rMxCKbEDwqr76QuheSUMdEGf4B9xJ8m5De`. A wrong or missing issuer is recorded as `issuer_mismatch` on every receipt path.
 
 ### CLI Usage
 
 ```bash
-# Export transactions only (Testnet or Mainnet read-only)
+# Export receipts only (Testnet or Mainnet read-only)
 node xrpl-reconcile/bin/xrpl-reconcile.js export \
   --account rEXa6j7EfSLCdD4b55ZcK9m2dDH1kaDHMW \
   --network testnet \
@@ -62,14 +75,14 @@ node xrpl-reconcile/bin/xrpl-reconcile.js reconcile \
 ```
 
 **Outputs:** `transactions.csv`, `reconciliation.csv`, `proof-of-payment.md`, `summary.json`.
-Flags `exact_match`, `underpaid`, `overpaid`, `missing`, and `unmatched_payment`, sums multi-payment installments, and warns on duplicate exact payments. CSV string fields are protected against spreadsheet formula injection (`=`, `+`, `-`, `@`).
+Flags `exact_match`, `underpaid`, `overpaid`, `missing`, `issuer_mismatch`, and `unmatched_payment`, sums multi-payment installments, and warns on duplicate exact payments. CSV string fields are protected against spreadsheet formula injection (`=`, `+`, `-`, `@`).
 
 ---
 
 ## Module 2 — `pdfua-x402-api`
 
 Local HTTP API wrapping `veraPDF` (`--flavour ua1 --format json`) behind dual payment rails:
-1. **x402 v2 XRPL Exact Scheme (`xrpl:1` Testnet):** Returns `HTTP 402 Payment Required` with base64 `PAYMENT-REQUIRED` challenge (`scheme: "exact"`, `network: "xrpl:1"`, `asset: "XRP"`, `extra.invoiceId`, `extra.sourceTag`). Accepts signed XRPL Payment blobs in `PAYMENT-SIGNATURE`, verifies invoice binding (`InvoiceID = SHA256(invoiceId)` or `MemoData = HEX(invoiceId)`), settles via T54 facilitator with direct XRPL Testnet fallback, enforces replay protection (`HTTP 409` on reuse), and returns `PAYMENT-RESPONSE` + structured PDF/UA-1 JSON.
+1. **x402 v2 XRPL Exact Scheme (`xrpl:1` Testnet):** Returns `HTTP 402 Payment Required` with base64 `PAYMENT-REQUIRED` challenge (`scheme: "exact"`, `network: "xrpl:1"`, `asset: "XRP"`, `extra.invoiceId`, `extra.sourceTag`). Accepts signed XRPL Payment blobs in `PAYMENT-SIGNATURE`, verifies invoice binding (`InvoiceID = SHA256(invoiceId)` or `MemoData = HEX(invoiceId)`), settles via T54 facilitator with direct XRPL Testnet fallback, enforces replay protection (`HTTP 409` on reuse), and returns `PAYMENT-RESPONSE` + structured PDF/UA-1 JSON. Settlement stays Payment-only.
 2. **Local Stripe / API-Key Bypass Stub:** `X-API-Key` header validated against a local env/config stub (no live Stripe keys).
 
 ### CLI Usage
@@ -90,9 +103,10 @@ Endpoints: `GET /health`, `GET /pricing`, `POST /validate` (`application/pdf` or
 
 Read-only auditor-ready CLI querying live XRPL Mainnet/Testnet public RPC (`account_objects` with server-side type filtering + pinned ledger index pagination) for:
 - **`Credential`** (subject, issuer, decoded `CredentialType`, `lsfAccepted`, expiration UTC/ET, decoded URI)
-- **`MPTokenIssuance`** (canonical 48-hex `mpt_issuance_id`, scale, max/outstanding, transfer fee, decoded flags & metadata)
-- **`MPToken`** (holder, issuance ID, balance, `lsfMPTLocked` / `lsfMPTAuthorized`)
+- **`MPTokenIssuance`** (canonical 48-hex `mpt_issuance_id`, scale, max/outstanding, `LockedAmount` when present, transfer fee, decoded flags & metadata)
+- **`MPToken`** (holder, issuance ID, balance, `LockedAmount` when present, `lsfMPTLocked` / `lsfMPTAuthorized`)
 - **`PermissionedDomain`** (domain ID, owner, accepted credentials list with decoded types)
+- Optional **locked balances** (`--locked-balances`): open `Escrow` and `PayChannel` objects, including token/MPT escrow amounts and `LockedAmount` where present
 
 ### CLI Usage
 
@@ -101,9 +115,15 @@ node xrpl-compliance-export/bin/xrpl-compliance-export.js \
   --account rhcS3u4iwzTTKTkKb6ahDFyJeNPRiXyCWt,rwC4R5XhGmb22NXfBWbyNEGUVkAjy7Q7Ax \
   --network testnet \
   --out ./out
+
+node xrpl-compliance-export/bin/xrpl-compliance-export.js \
+  --account rKAmWHpuP35UGJtjrLRSWj19RiC2DTRCuf \
+  --network mainnet \
+  --locked-balances \
+  --out ./out
 ```
 
-**Outputs:** `compliance-report.json`, `credentials.csv`, `mpt-issuances.csv`, `mpt-tokens.csv`, `permissioned-domains.csv`.
+**Outputs:** `compliance-report.json`, `credentials.csv`, `mpt-issuances.csv`, `mpt-tokens.csv`, `permissioned-domains.csv`, and `locked-balances.csv` when `--locked-balances` is set.
 
 ---
 

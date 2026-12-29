@@ -2,13 +2,13 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import fs from "node:fs/promises";
+import os from "node:os";
 import path from "node:path";
 import xrpl from "xrpl";
 import { utf8ToHex } from "../../shared/index.js";
 import { createPdfUaServer, decodeBase64Json, encodeBase64Json, sha256HexUpper } from "../src/index.js";
 import { DEFAULT_VERAPDF_BIN } from "../src/verapdf.js";
 
-const SAMPLE_OUT = path.resolve(import.meta.dirname, "../sample-output");
 const UNTAGGED_PDF = "/workspace/money/ada-pdf/site/samples/before-untagged.pdf";
 const COMPLIANT_PDF = "/workspace/money/ada-pdf/site/samples/after-pdfua1.pdf";
 const WS_URL = "wss://s.altnet.rippletest.net:51233/";
@@ -78,9 +78,9 @@ test(
     const invoiceId = reqAccept.extra.invoiceId;
     assert.ok(invoiceId);
 
-    await fs.mkdir(SAMPLE_OUT, { recursive: true });
+    const sampleWriteDir = await fs.mkdtemp(path.join(os.tmpdir(), "pdfua-sample-"));
     await fs.writeFile(
-      path.join(SAMPLE_OUT, "402-challenge.json"),
+      path.join(sampleWriteDir, "402-challenge.json"),
       JSON.stringify(challenge, null, 2) + "\n",
       "utf8"
     );
@@ -131,7 +131,7 @@ test(
     assert.ok(paidRes.headers.get("payment-response"), "Expected PAYMENT-RESPONSE header");
 
     await fs.writeFile(
-      path.join(SAMPLE_OUT, "200-x402-untagged-report.json"),
+      path.join(sampleWriteDir, "200-x402-untagged-report.json"),
       JSON.stringify(paidJson, null, 2) + "\n",
       "utf8"
     );
@@ -165,10 +165,11 @@ test(
     assert.equal(compliantJson.tx_hash, null);
 
     await fs.writeFile(
-      path.join(SAMPLE_OUT, "200-apikey-compliant-report.json"),
+      path.join(sampleWriteDir, "200-apikey-compliant-report.json"),
       JSON.stringify(compliantJson, null, 2) + "\n",
       "utf8"
     );
+    await fs.rm(sampleWriteDir, { recursive: true, force: true });
 
     console.log("VERIFIED Module 2:", {
       merchant: merchant.address,

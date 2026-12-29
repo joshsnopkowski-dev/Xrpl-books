@@ -151,9 +151,12 @@ export function reconcilePayments(payments, invoices, options = {}) {
   });
 
   const unmatchedPayments = [];
-  const incomingPayments = payments.filter(
-    (p) => p.direction === "incoming" && p.tx_result === "tesSUCCESS" && !p.delivered_unavailable
-  );
+  const incomingPayments = payments.filter((p) => {
+    const receiptType = p.receipt_type || "Payment";
+    // EscrowCancel is a refund to the original sender, not invoice income.
+    if (receiptType === "EscrowCancel" || receiptType === "EscrowCreate") return false;
+    return p.direction === "incoming" && p.tx_result === "tesSUCCESS" && !p.delivered_unavailable;
+  });
 
   for (const p of incomingPayments) {
     const pCurr = normalizeCurrency(p.currency);

@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RLUSD &amp; XRP Reconciliation CSV: DestinationTag, InvoiceID &amp; Memos | XRPL Books</title>
+  <meta name="description" content="Export XRPL and RLUSD payments to CSV with DestinationTag, SourceTag, InvoiceID, decoded Memos and delivered_amount, then reconcile them against invoices with the open-source xrpl-reconcile CLI.">
+  <link rel="canonical" href="https://xrplbooks.com/rlusd-reconciliation-csv/">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#0b3b5c">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="XRPL Books">
+  <meta property="og:title" content="RLUSD &amp; XRP Reconciliation CSV: DestinationTag, InvoiceID &amp; Memos">
+  <meta property="og:description" content="How xrpl-reconcile keeps DestinationTag, SourceTag, InvoiceID and decoded Memos in an accountant-ready CSV and matches payments to invoices.">
+  <meta property="og:url" content="https://xrplbooks.com/rlusd-reconciliation-csv/">
+  <meta property="og:image" content="https://xrplbooks.com/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="RLUSD &amp; XRP Reconciliation CSV: DestinationTag, InvoiceID &amp; Memos">
+  <meta name="twitter:description" content="How xrpl-reconcile keeps DestinationTag, SourceTag, InvoiceID and decoded Memos in an accountant-ready CSV and matches payments to invoices.">
+  <meta name="twitter:image" content="https://xrplbooks.com/og-image.png">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../styles.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "@id": "https://xrplbooks.com/rlusd-reconciliation-csv/#article",
+      "headline": "RLUSD & XRP Reconciliation CSV: DestinationTag, SourceTag, InvoiceID and Decoded Memos",
+      "description": "How the open-source xrpl-reconcile CLI exports XRPL and RLUSD payments with DestinationTag, SourceTag, InvoiceID and decoded Memos, and reconciles them against an invoice CSV.",
+      "url": "https://xrplbooks.com/rlusd-reconciliation-csv/",
+      "inLanguage": "en",
+      "isPartOf": {
+        "@id": "https://xrplbooks.com/#website"
+      },
+      "about": {
+        "@type": "SoftwareApplication",
+        "name": "xrpl-reconcile",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Node.js 22+",
+        "codeRepository": "https://github.com/joshsnopkowski-dev/Xrpl-books",
+        "license": "https://opensource.org/licenses/MIT"
+      }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://xrplbooks.com/#website",
+      "url": "https://xrplbooks.com/",
+      "name": "XRPL Books"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "XRPL Books",
+          "item": "https://xrplbooks.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "RLUSD & XRP reconciliation CSV",
+          "item": "https://xrplbooks.com/rlusd-reconciliation-csv/"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Which CSV columns does xrpl-reconcile export for each payment?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "transactions.csv has these columns: tx_hash, ledger_index, timestamp_utc, timestamp_et, direction, account, counterparty, receipt_type, currency, issuer, delivered_amount, fee_xrp, tx_result, destination_tag, source_tag, invoice_id, parent_batch_id, memo_utf8 and memo_hex."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How are payments matched to invoices?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "By the payment's InvoiceID (matched to the invoice hash, or to SHA-256 of the invoice ID) or by DestinationTag, with the currency required to match. Several payments to one invoice are summed; if the same full amount is paid more than once, the row gets a duplicate warning."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How does it handle RLUSD and partial payments?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "RLUSD's 40-character hex currency code is decoded to RLUSD and the issuer is kept. Amounts come from meta.delivered_amount, so a partial payment is counted at what was actually delivered, not the requested Amount."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does it need private keys?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. xrpl-reconcile is read-only. It queries public XRPL JSON-RPC nodes and never asks for, holds or signs with private keys or seeds."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="container nav">
+      <a class="brand" href="/" aria-label="XRPL Books home"><svg class="logo" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="7" fill="#0b3b5c"/><path d="M7 8.5c3.2-1.2 6.3-.8 9 1.2 2.7-2 5.8-2.4 9-1.2v15c-3.2-1.2-6.3-.8-9 1.2-2.7-2-5.8-2.4-9-1.2z" fill="#ffffff"/><path d="M16 9.7v15" stroke="#0b3b5c" stroke-width="1.3"/><path d="M9.5 13h4M9.5 16h4M18.5 13h4M18.5 16h4M18.5 19h3" stroke="#1f7a8c" stroke-width="1.2" stroke-linecap="round"/></svg><span>XRPL Books</span></a>
+      <nav aria-label="Primary">
+        <ul class="nav-list">
+          <li><a href="/#tools">Tools</a></li>
+          <li><a href="/#samples">Sample Output</a></li>
+          <li><a href="/#pricing">Pricing</a></li>
+          <li><a href="/#faq">FAQ</a></li>
+          <li><a class="btn btn-small" href="/#waitlist">Join Waitlist</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="section guide">
+    <div class="container narrow guide-wide">
+      <p class="breadcrumb"><a href="/">XRPL Books</a> / RLUSD &amp; XRP reconciliation CSV</p>
+      <h1>RLUSD &amp; XRP reconciliation CSV: DestinationTag, SourceTag, InvoiceID and decoded Memos</h1>
+      <p class="lead"><code>xrpl-reconcile</code> is the open-source (MIT) XRPL Books command-line tool that exports XRPL receipts to CSV and matches incoming receipts to an invoice list. It keeps the fields that standard CSV exports often omit: <strong>DestinationTag</strong>, <strong>SourceTag</strong>, <strong>InvoiceID</strong>, and <strong>Memos</strong> decoded as UTF-8 plus raw hex. Payment and CheckCash amounts come from <code>meta.delivered_amount</code>. EscrowFinish uses the deleted Escrow Amount. PaymentChannelClaim uses the increase in channel Balance.</p>
+      <p>Source code: <a href="https://github.com/joshsnopkowski-dev/Xrpl-books" target="_blank" rel="noopener noreferrer">xrpl-reconcile on GitHub<span class="sr-only"> (opens in a new tab)</span></a> · <a href="/">Back to XRPL Books home</a></p>
+
+      <h2>Transactions CSV columns</h2>
+      <p>Each Payment row in <code>transactions.csv</code> includes:</p>
+      <ul>
+        <li><code>tx_hash</code>, <code>ledger_index</code>, <code>timestamp_utc</code> and <code>timestamp_et</code></li>
+        <li><code>direction</code> (incoming, outgoing or self), <code>account</code> and <code>counterparty</code></li>
+        <li><code>receipt_type</code> (Payment, CheckCash, EscrowFinish, EscrowCancel or PaymentChannelClaim)</li>
+        <li><code>currency</code> (for example XRP or RLUSD), <code>issuer</code>, and <code>delivered_amount</code></li>
+        <li><code>fee_xrp</code> and <code>tx_result</code></li>
+        <li><code>destination_tag</code>, <code>source_tag</code>, <code>invoice_id</code> and <code>parent_batch_id</code></li>
+        <li><code>memo_utf8</code> (decoded memo text) and <code>memo_hex</code> (raw memo hex)</li>
+      </ul>
+      <p class="label-note"><strong>Real XRPL Testnet verification output from Dec 21, 2026.</strong> Invoice names and customers are synthetic test data.</p>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="transactions.csv sample rows"><table><caption>transactions.csv — selected rows from the Dec 21, 2026 XRPL Testnet run (hashes, InvoiceIDs and memo hex shortened with …)</caption><thead><tr><th scope="col">tx_hash</th><th scope="col">ledger_index</th><th scope="col">direction</th><th scope="col">currency</th><th scope="col">issuer</th><th scope="col">delivered_amount</th><th scope="col">destination_tag</th><th scope="col">source_tag</th><th scope="col">invoice_id</th><th scope="col">memo_utf8</th><th scope="col">memo_hex</th></tr></thead><tbody><tr><td><code title="9AFF845CF260FEAF8538C8C80FBA6BCC2D8A3B8F2344BE23592C0F7D771ACEB8">9AFF845CF2…</code></td><td>683507</td><td>incoming</td><td>XRP</td><td></td><td>1.5</td><td>1001</td><td>5000</td><td></td><td>[invoice] Payment for INV-2026-1001 (Northstar Bakery)</td><td><code title="type=696E766F696365:data=5061796D656E7420666F7220494E562D323032362D3130303120284E6F727468737461722042616B65727929">type=696E766F696365:data=506…</code></td></tr><tr><td><code title="8CAE80652FC210CDC0A2539A2819B632954F1378A3435C772ECB21D7479B58BC">8CAE80652F…</code></td><td>683518</td><td>incoming</td><td>XRP</td><td></td><td>1.75</td><td></td><td></td><td><code title="19E2B05EFB5CB9E89A70478402D1CBEF64970181672084AB44C99A94D6E0F024">19E2B05EFB…</code></td><td>[ref] INV-2026-2001</td><td><code title="type=726566:data=494E562D323032362D32303031">type=726566:data=494E562D323…</code></td></tr><tr><td><code title="ADD335D40FF29BDEF2A77A3EFA6341B0720E48866A07D04140B1E86A0555E434">ADD335D40F…</code></td><td>683522</td><td>incoming</td><td>RLUSD</td><td><code title="r3N2JXdX1se8TeRrrmyjUrYHLwjHTrSp2W">r3N2JXdX1s…</code></td><td>25</td><td>3001</td><td>8801</td><td></td><td>[rlusd-settlement] INV-2026-3001</td><td><code title="type=726C7573642D736574746C656D656E74:data=494E562D323032362D33303031">type=726C7573642D736574746C6…</code></td></tr><tr><td><code title="377209904B222A9CF98549A4F75479597DE2FE5ED1EC4381DE2DAC7206631A8D">377209904B…</code></td><td>683526</td><td>incoming</td><td>RLUSD</td><td><code title="r3N2JXdX1se8TeRrrmyjUrYHLwjHTrSp2W">r3N2JXdX1s…</code></td><td>15</td><td></td><td>8801</td><td><code title="CB81F87A7F05B77DE0A8171F769609D61176ED4BF96D083FC709B26E585860BB">CB81F87A7F…</code></td><td>[rlusd-settlement] INV-2026-3003</td><td><code title="type=726C7573642D736574746C656D656E74:data=494E562D323032362D33303033">type=726C7573642D736574746C6…</code></td></tr><tr><td><code title="F04439C54144FF7030559BA5BF99EE0D8C950B4F1B7A338AC8F9661B4AF39107">F04439C541…</code></td><td>683539</td><td>incoming</td><td>XRP</td><td></td><td>0.88</td><td></td><td></td><td></td><td>&lt;binary:0xDEADBEEF0102FF&gt;</td><td><code title="data=DEADBEEF0102FF">data=DEADBEEF0102FF</code></td></tr><tr><td><code title="41BE11C0AD53F586A669E949EFE4F7B802CFA1714A8694306F935EAFE66ED8E0">41BE11C0AD…</code></td><td>683542</td><td>outgoing</td><td>XRP</td><td></td><td>0.5</td><td></td><td></td><td></td><td>[refund] Vendor rebate</td><td><code title="type=726566756E64:data=56656E646F7220726562617465">type=726566756E64:data=56656…</code></td></tr></tbody></table></div>
+      <p class="fineprint">In the memo columns, a memo type is shown in square brackets, and a memo that isn't valid UTF-8 text is shown as <code>&lt;binary:0x…&gt;</code> while its raw hex stays in <code>memo_hex</code>.</p>
+
+      <h2>Invoice CSV format</h2>
+      <p>The invoice list is a CSV with this header:</p>
+      <pre><code>invoice_id,customer,expected_amount,currency,destination_tag,invoice_hash,due_date</code></pre>
+
+      <h2>Reconciliation statuses</h2>
+      <p>Incoming successful payments are matched by <code>InvoiceID</code> first (against the invoice hash, or SHA-256 of the invoice ID), then by <code>DestinationTag</code>, and the currency must match. The reconciliation CSV flags:</p>
+      <ul>
+        <li><span class="badge badge-exact_match">exact_match</span>: received amount equals the expected amount</li>
+        <li><span class="badge badge-underpaid">underpaid</span>: received less than expected, with the delta</li>
+        <li><span class="badge badge-overpaid">overpaid</span>: received more than expected, with the delta</li>
+        <li><span class="badge badge-missing">missing</span>: invoice with no matching payment</li>
+        <li><span class="badge badge-unmatched_payment">unmatched_payment</span>: incoming payment that matches no invoice, for example with no tag, an unknown tag, or a currency mismatch</li>
+      </ul>
+      <p>Several payments to the same invoice are summed, and a <code>multiple_payments</code> note is added.</p>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="reconciliation.csv"><table><caption>reconciliation.csv — 20 synthetic invoices checked against the Testnet payments</caption><thead><tr><th scope="col">status</th><th scope="col">invoice_id</th><th scope="col">currency</th><th scope="col">expected_amount</th><th scope="col">received_amount</th><th scope="col">delta</th><th scope="col">destination_tag</th><th scope="col">tx_hashes</th><th scope="col">ledger_indices</th><th scope="col">payment_count</th><th scope="col">notes</th></tr></thead><tbody><tr><td><span class="badge badge-exact_match">exact_match</span></td><td>INV-2026-1001</td><td>XRP</td><td>1.5</td><td>1.5</td><td>0</td><td>1001</td><td><code title="9AFF845CF260FEAF8538C8C80FBA6BCC2D8A3B8F2344BE23592C0F7D771ACEB8">9AFF845CF2…</code></td><td>683507</td><td>1</td><td></td></tr><tr><td><span class="badge badge-exact_match">exact_match</span></td><td>INV-2026-1002</td><td>XRP</td><td>2.25</td><td>2.25</td><td>0</td><td>1002</td><td><code title="912AD34E910BD788104074BD79AF7D5A8587CD3C49F75F2746FC8D1B7FBBB02A">912AD34E91…</code></td><td>683509</td><td>1</td><td></td></tr><tr><td><span class="badge badge-exact_match">exact_match</span></td><td>INV-2026-1003</td><td>XRP</td><td>3</td><td>3</td><td>0</td><td>1003</td><td><code title="5F347DE411F62A591CE2E8815F62529231487387E5A0B1982AD88EC143193A32">5F347DE411…</code></td><td>683511</td><td>1</td><td></td></tr><tr><td><span class="badge badge-exact_match">exact_match</span></td><td>INV-2026-1004</td><td>XRP</td><td>0.75</td><td>0.75</td><td>0</td><td>1004</td><td><code title="2DCD58EEE07FE3A0B53110CDDFA4B2E186E23DE11801A9B855753E3DFC344419">2DCD58EEE0…</code></td><td>683512</td><td>1</td><td></td></tr><tr><td><span class="badge badge-exact_match">exact_match</span></td><td>INV-2026-1005</td><td>XRP</td><td>1.1</td><td>1.1</td><td>0</td><td>1005</td><td><code title="B9A1D28ED9D95E9B10D36C2DAB2475D46F3056F52483D562319E6441B089B99B">B9A1D28ED9…</code></td><td>683513</td><td>1</td><td></td></tr><tr><td><span class="badge badge-exact_match">exact_match</span></td><td>INV-2026-1006</td><td>XRP</td><td>2</td><td>2</td><td>0</td><td>1006</td><td><code title="3520FDD68BD75A371E5C5146F2F347566575A78598D7C7064D93563FB5CE7055">3520FDD68B…</code></td><td>683514</td><td>1</td><td></td></tr><tr><td><span class="badge badge-exact_match">exact_match</span></td><td>INV-2026-1007</td><td>XRP</td><td>1.25</td><td>1.25</td><td>0</td><td>1007</td><td><code title="16658736BF99E73519B211A106A84827637078FB80A1779BAF617C30B0B6703E">16658736BF…</code></td><td>683515</td><td>1</td><td></td></tr><tr><td><span class="badge badge-exact_match">exact_match</span></td><td>INV-2026-1008</td><td>XRP</td><td>0.5</td><td>0.5</td><td>0</td><td>1008</td><td><code title="41DA155835CB6454ED209788E5ECC0CAAC6682800B013B6F3783C136342B9C35">41DA155835…</code></td><td>683517</td><td>1</td><td></td></tr><tr><td><span class="badge badge-exact_match">exact_match</span></td><td>INV-2026-2001</td><td>XRP</td><td>1.75</td><td>1.75</td><td>0</td><td></td><td><code title="8CAE80652FC210CDC0A2539A2819B632954F1378A3435C772ECB21D7479B58BC">8CAE80652F…</code></td><td>683518</td><td>1</td><td></td></tr><tr><td><span class="badge badge-exact_match">exact_match</span></td><td>INV-2026-2002</td><td>XRP</td><td>2.5</td><td>2.5</td><td>0</td><td></td><td><code title="694A98F835BFD2BE503A60D479402D002E2EFC3981D3660FE85631C36F24FFE1">694A98F835…</code></td><td>683519</td><td>1</td><td></td></tr><tr><td><span class="badge badge-exact_match">exact_match</span></td><td>INV-2026-2003</td><td>XRP</td><td>0.9</td><td>0.9</td><td>0</td><td></td><td><code title="E63388C3A93BFAADC19C2A485EFAD945A78C0EA7672C010424B82E9CE5452FAE">E63388C3A9…</code></td><td>683520</td><td>1</td><td></td></tr><tr><td><span class="badge badge-exact_match">exact_match</span></td><td>INV-2026-3001</td><td>RLUSD</td><td>25</td><td>25</td><td>0</td><td>3001</td><td><code title="ADD335D40FF29BDEF2A77A3EFA6341B0720E48866A07D04140B1E86A0555E434">ADD335D40F…</code></td><td>683522</td><td>1</td><td></td></tr><tr><td><span class="badge badge-exact_match">exact_match</span></td><td>INV-2026-3002</td><td>RLUSD</td><td>40.5</td><td>40.5</td><td>0</td><td>3002</td><td><code title="F4168B593D6E829E198C76EC244821164C7F407F7AD62AC5D223A7969EC18257">F4168B593D…</code></td><td>683524</td><td>1</td><td></td></tr><tr><td><span class="badge badge-exact_match">exact_match</span></td><td>INV-2026-3003</td><td>RLUSD</td><td>15</td><td>15</td><td>0</td><td></td><td><code title="377209904B222A9CF98549A4F75479597DE2FE5ED1EC4381DE2DAC7206631A8D">377209904B…</code></td><td>683526</td><td>1</td><td></td></tr><tr><td><span class="badge badge-exact_match">exact_match</span></td><td>INV-2026-3004</td><td>RLUSD</td><td>12.75</td><td>12.75</td><td>0</td><td></td><td><code title="5D22591FBAD3061A07946FD27E8A0DF571A71097942AEC0E83A1688AD7501372">5D22591FBA…</code></td><td>683528</td><td>1</td><td></td></tr><tr><td><span class="badge badge-underpaid">underpaid</span></td><td>INV-2026-4001</td><td>XRP</td><td>5</td><td>3.5</td><td>-1.5</td><td>4001</td><td><code title="6978CADE177AACA9A7B67A998A5C2F255452DCE788A7294666F16D2A3D9289F3">6978CADE17…</code></td><td>683530</td><td>1</td><td>short_by_1.5_XRP</td></tr><tr><td><span class="badge badge-underpaid">underpaid</span></td><td>INV-2026-4002</td><td>RLUSD</td><td>30</td><td>22.5</td><td>-7.5</td><td>4002</td><td><code title="161F326EEBBF28AB89EAB1AC582ABAD95728E3D0620D19DE71F01501A77220F4">161F326EEB…</code></td><td>683532</td><td>1</td><td>short_by_7.5_RLUSD</td></tr><tr><td><span class="badge badge-overpaid">overpaid</span></td><td>INV-2026-5001</td><td>XRP</td><td>2</td><td>2.75</td><td>0.75</td><td>5001</td><td><code title="934EA30F7C244E063335B457E0672D7C40C985102E4835E461C6270410BD47A0">934EA30F7C…</code></td><td>683534</td><td>1</td><td>over_by_0.75_XRP</td></tr><tr><td><span class="badge badge-exact_match">exact_match</span></td><td>INV-2026-6001</td><td>XRP</td><td>3</td><td>3</td><td>0</td><td>6001</td><td><code title="43C80EFE65A933318FBFC461B77609C955D6D1A797464DE910BB3DA5DCF2C15C">43C80EFE65…</code><br><code title="A9D79B7A79DAD7454B1ED5F32A51574810F91DFBB9360657361F68F717780954">A9D79B7A79…</code></td><td>683535; 683537</td><td>2</td><td>multiple_payments (2)</td></tr><tr><td><span class="badge badge-missing">missing</span></td><td>INV-2026-7001</td><td>XRP</td><td>4.5</td><td>0</td><td>-4.5</td><td>7001</td><td></td><td></td><td>0</td><td>no_matching_payment</td></tr><tr><td><span class="badge badge-unmatched_payment">unmatched_payment</span></td><td></td><td>XRP</td><td>0</td><td>100</td><td>100</td><td></td><td><code title="571654CBBFA343E0A715F1DC9DD118A10B78061A45D3C4F3385B2FF72F8D0796">571654CBBF…</code></td><td>683499</td><td>1</td><td>missing_tag_and_invoice_id</td></tr><tr><td><span class="badge badge-unmatched_payment">unmatched_payment</span></td><td></td><td>XRP</td><td>0</td><td>0.88</td><td>0.88</td><td></td><td><code title="F04439C54144FF7030559BA5BF99EE0D8C950B4F1B7A338AC8F9661B4AF39107">F04439C541…</code></td><td>683539</td><td>1</td><td>missing_tag_and_invoice_id</td></tr><tr><td><span class="badge badge-unmatched_payment">unmatched_payment</span></td><td></td><td>XRP</td><td>0</td><td>1.23</td><td>1.23</td><td>999999</td><td><code title="A46CA5D49DA10C806D1DF24747D363A39FB90A405AEDC380B2A441B4551233BD">A46CA5D49D…</code></td><td>683540</td><td>1</td><td>unknown_destination_tag (999999)</td></tr></tbody></table></div>
+
+      <h2>CLI usage</h2>
+      <pre><code># Export payments only (Testnet, or Mainnet read-only)
+node xrpl-reconcile/bin/xrpl-reconcile.js export \
+  --account &lt;rAddress&gt; --network testnet --out ./out
+
+# Export and reconcile against an invoice CSV, optionally limited by date
+node xrpl-reconcile/bin/xrpl-reconcile.js reconcile \
+  --account &lt;rAddress&gt; --invoices invoices.csv --network testnet \
+  --from 2026-12-01 --to 2026-12-31 --out ./out</code></pre>
+      <p>Outputs: <code>transactions.csv</code>, <code>reconciliation.csv</code>, <code>proof-of-payment.md</code> and <code>summary.json</code>. CSV string fields are protected against spreadsheet formula injection.</p>
+      <p class="downloads">Download the sample files: <a href="/samples/transactions.csv" download>transactions.csv</a> · <a href="/samples/reconciliation.csv" download>reconciliation.csv</a> · <a href="/samples/invoices.csv" download>invoices.csv</a> · <a href="/samples/proof-of-payment.md" download>proof-of-payment.md</a></p>
+
+      <h2>FAQ</h2>
+      <p class="fineprint">XRPL Books is an independent open-source and developer tools project, not affiliated with, endorsed by, or sponsored by Ripple Labs Inc. or the XRP Ledger Foundation. &ldquo;XRP&rdquo; is a registered trademark of the XRP Ledger Foundation.</p>
+        <details open>
+          <summary>Which CSV columns does xrpl-reconcile export for each payment?</summary>
+          <p>transactions.csv has these columns: tx_hash, ledger_index, timestamp_utc, timestamp_et, direction, account, counterparty, receipt_type, currency, issuer, delivered_amount, fee_xrp, tx_result, destination_tag, source_tag, invoice_id, parent_batch_id, memo_utf8 and memo_hex.</p>
+        </details>
+<details>
+          <summary>How are payments matched to invoices?</summary>
+          <p>By the payment&#x27;s InvoiceID (matched to the invoice hash, or to SHA-256 of the invoice ID) or by DestinationTag, with the currency required to match. Several payments to one invoice are summed; if the same full amount is paid more than once, the row gets a duplicate warning.</p>
+        </details>
+<details>
+          <summary>How does it handle RLUSD and partial payments?</summary>
+          <p>RLUSD&#x27;s 40-character hex currency code is decoded to RLUSD and the issuer is kept. Amounts come from meta.delivered_amount, so a partial payment is counted at what was actually delivered, not the requested Amount.</p>
+        </details>
+<details>
+          <summary>Does it need private keys?</summary>
+          <p>No. xrpl-reconcile is read-only. It queries public XRPL JSON-RPC nodes and never asks for, holds or signs with private keys or seeds.</p>
+        </details>
+
+      <h2>Get started</h2>
+      <p><a class="btn btn-secondary" href="https://github.com/joshsnopkowski-dev/Xrpl-books" target="_blank" rel="noopener noreferrer">View on GitHub<span class="sr-only"> (opens in a new tab)</span></a> <a class="btn btn-primary" href="/#waitlist">Join Early-Access Waitlist</a></p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p class="footer-brand"><svg class="logo" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="7" fill="#0b3b5c"/><path d="M7 8.5c3.2-1.2 6.3-.8 9 1.2 2.7-2 5.8-2.4 9-1.2v15c-3.2-1.2-6.3-.8-9 1.2-2.7-2-5.8-2.4-9-1.2z" fill="#ffffff"/><path d="M16 9.7v15" stroke="#0b3b5c" stroke-width="1.3"/><path d="M9.5 13h4M9.5 16h4M18.5 13h4M18.5 16h4M18.5 19h3" stroke="#1f7a8c" stroke-width="1.2" stroke-linecap="round"/></svg><span>XRPL Books</span> · <a href="/">Home</a> · <a href="mailto:josh@xrplbooks.com">josh@xrplbooks.com</a> · <a href="https://github.com/joshsnopkowski-dev/Xrpl-books" target="_blank" rel="noopener noreferrer">GitHub<span class="sr-only"> (opens in a new tab)</span></a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a></p>
+      <p class="disclaimer">XRPL Books is an independent open-source and developer tools project, not affiliated with, endorsed by, or sponsored by Ripple Labs Inc. or the XRP Ledger Foundation. &ldquo;XRP&rdquo; is a registered trademark of the XRP Ledger Foundation.</p>
+      <p class="fineprint">Sample data: real XRPL Testnet verification output from Dec 21, 2026. Tools are provided as-is under the MIT License and are not accounting, tax or legal advice.</p>
+    </div>
+  </footer>
+</body>
+</html>
