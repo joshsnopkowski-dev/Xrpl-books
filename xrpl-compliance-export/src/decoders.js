@@ -1,7 +1,7 @@
 // MIT License — Module 3: Decoders for Credential, MPTokenIssuance, MPToken, and PermissionedDomain ledger objects
 
 import xrpl from "xrpl";
-import { decodeHexUtf8, formatUtc, formatEt } from "../../shared/index.js";
+import { decodeHexUtf8, formatUtc, formatEt, parseAmount, dropsToXrpString } from "../../shared/index.js";
 
 export const CREDENTIAL_FLAGS = {
   lsfAccepted: 0x00010000,
@@ -78,6 +78,7 @@ export function decodeMptIssuanceObject(obj, ledgerIndex) {
     asset_scale: Number(obj.AssetScale ?? 0),
     max_amount: obj.MaximumAmount !== undefined ? String(obj.MaximumAmount) : "",
     outstanding_amount: obj.OutstandingAmount !== undefined ? String(obj.OutstandingAmount) : "0",
+    locked_amount: obj.LockedAmount !== undefined ? String(obj.LockedAmount) : "",
     transfer_fee: Number(obj.TransferFee ?? 0),
     metadata_utf8: meta.isValidUtf8 ? meta.utf8 : "<binary>",
     metadata_hex: meta.hex,
@@ -95,6 +96,7 @@ export function decodeMptTokenObject(obj, ledgerIndex) {
     account: obj.Account || "",
     mpt_issuance_id: obj.MPTokenIssuanceID || "",
     mpt_amount: obj.MPTAmount !== undefined ? String(obj.MPTAmount) : "0",
+    locked_amount: obj.LockedAmount !== undefined ? String(obj.LockedAmount) : "",
     locked: flags.includes("lsfMPTLocked"),
     authorized: flags.includes("lsfMPTAuthorized"),
     flags_raw: Number(obj.Flags || 0),
@@ -127,5 +129,66 @@ export function decodePermissionedDomainObject(obj, ledgerIndex) {
       .map((c) => c.issuer + ":" + c.credential_type_utf8)
       .join(" | "),
     accepted_credentials: decodedCreds,
+  };
+}
+
+function amountFields(raw) {
+  const parsed = parseAmount(raw);
+  return {
+    currency: parsed.currency,
+    issuer: parsed.issuer,
+    amount: parsed.value,
+    amount_raw: typeof raw === "string" ? raw : JSON.stringify(raw ?? ""),
+    kind: parsed.kind,
+  };
+}
+
+export function decodeEscrowObject(obj, ledgerIndex) {
+  const amt = amountFields(obj.Amount);
+  const lockedAmount = obj.LockedAmount !== undefined ? String(obj.LockedAmount) : amt.amount;
+  return {
+    object_type: "Escrow",
+    ledger_object_id: obj.index || "",
+    ledger_index: ledgerIndex ?? "",
+    account: obj.Account || "",
+    destination: obj.Destination || "",
+    currency: amt.currency,
+    issuer: amt.issuer,
+    locked_amount: lockedAmount,
+    amount_raw: amt.amount_raw,
+    destination_tag: obj.DestinationTag !== undefined ? String(obj.DestinationTag) : "",
+    source_tag: obj.SourceTag !== undefined ? String(obj.SourceTag) : "",
+    finish_after_utc: obj.FinishAfter !== undefined ? formatUtc(obj.FinishAfter) : "",
+    cancel_after_utc: obj.CancelAfter !== undefined ? formatUtc(obj.CancelAfter) : "",
+    condition: obj.Condition || "",
+  };
+}
+
+export function decodePayChannelObject(obj, ledgerIndex) {
+  const amountDrops = String(obj.Amount ?? "0");
+  const balanceDrops = String(obj.Balance ?? "0");
+  let remainingDrops = "0";
+  try {
+    const remaining = BigInt(amountDrops) - BigInt(balanceDrops);
+    remainingDrops = remaining > 0n ? remaining.toString() : "0";
+  } catch {
+    remainingDrops = "0";
+  }
+  return {
+    object_type: "PayChannel",
+    ledger_object_id: obj.index || "",
+    ledger_index: ledgerIndex ?? "",
+    account: obj.Account || "",
+    destination: obj.Destination || "",
+    currency: "XRP",
+    issuer: "",
+    channel_amount: dropsToXrpString(amountDrops),
+    channel_balance: dropsToXrpString(balanceDrops),
+    locked_amount: dropsToXrpString(remainingDrops),
+    destination_tag: obj.DestinationTag !== undefined ? String(obj.DestinationTag) : "",
+    source_tag: obj.SourceTag !== undefined ? String(obj.SourceTag) : "",
+    settle_delay: Number(obj.SettleDelay ?? 0),
+    expiration_utc: obj.Expiration !== undefined ? formatUtc(obj.Expiration) : "",
+    cancel_after_utc: obj.CancelAfter !== undefined ? formatUtc(obj.CancelAfter) : "",
   };
 }

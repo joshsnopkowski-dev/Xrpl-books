@@ -42,6 +42,7 @@ test("unit: decoders decode flags, hex UTF-8 metadata/URI/CredentialType, and ti
   assert.equal(mptIss.flags_decoded, "lsfMPTCanLock|lsfMPTRequireAuth|lsfMPTCanTransfer|lsfMPTCanClawback");
   assert.equal(mptIss.metadata_utf8, '{"ticker":"TBILL"}');
   assert.equal(mptIss.mpt_issuance_id.length, 48);
+  assert.equal(mptIss.locked_amount, "");
 
   const mptTok = decodeMptTokenObject({
     index: "TOK1",

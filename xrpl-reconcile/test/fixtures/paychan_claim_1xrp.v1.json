@@ -1,0 +1,71 @@
+{
+  "Account": "rLggTEwmTe3eJgyQbCSk4wQazow2TeKrtR",
+  "Amount": "1000000",
+  "Balance": "402861",
+  "Channel": "5231E28222893B630A6E1F60927FB0E342A18F68E65F1FC0AF9EC4E464A9043F",
+  "Fee": "10",
+  "Flags": 0,
+  "LastLedgerSequence": 109039720,
+  "PublicKey": "EDC1F40B6AD6195E0F3AE37B7DBFC3708C02B5C462B602780EF0EABB760FD4151B",
+  "Sequence": 87540583,
+  "Signature": "6237CAB7248B1BC3ECB8C0B5E56D0D436F37DC6F05C797EB09926C1E8D7636189208B07E3EA18BC9558B4A579612FC623C8117255EB123CDA66E44BDC56C2200",
+  "SigningPubKey": "EDC59AAEF1CCAE7CCCAA696F4B95E0F40292103BB58AB77C12F6CAC63C4C00057B",
+  "SourceTag": 280957156,
+  "TransactionType": "PaymentChannelClaim",
+  "TxnSignature": "8FCE43A8F76B96BEA5F35AC9F87D21F2A230E1F94150AA160ADBD562413E94246A8297FB952C6CEBE0D4299AA34625E4A3A3F25A8A732B5BD7FA974F757B6D05",
+  "ctid": "C67FD056000D0000",
+  "date": 850786532,
+  "hash": "6DBAAA0621C9D464AF6FB7E9A7C12BBE45A5A8D8274FD037B69C42CA33B8267B",
+  "inLedger": 109039702,
+  "ledger_index": 109039702,
+  "meta": {
+    "AffectedNodes": [
+      {
+        "ModifiedNode": {
+          "FinalFields": {
+            "Account": "r4qUkRkAREXZ1ZYvdKchiREgcjEs9B3EAb",
+            "Amount": "1000000",
+            "Balance": "402861",
+            "Destination": "rLggTEwmTe3eJgyQbCSk4wQazow2TeKrtR",
+            "DestinationNode": "3",
+            "Flags": 0,
+            "OwnerNode": "0",
+            "PublicKey": "EDC1F40B6AD6195E0F3AE37B7DBFC3708C02B5C462B602780EF0EABB760FD4151B",
+            "Sequence": 82236603,
+            "SettleDelay": 1209600
+          },
+          "LedgerEntryType": "PayChannel",
+          "LedgerIndex": "5231E28222893B630A6E1F60927FB0E342A18F68E65F1FC0AF9EC4E464A9043F",
+          "PreviousFields": {
+            "Balance": "400731"
+          },
+          "PreviousTxnID": "44C5724C56BCF6028D4927D91CE248FB0F1BCC74F2F0E5D4403D2E3000F0B8AA",
+          "PreviousTxnLgrSeq": 109024545
+        }
+      },
+      {
+        "ModifiedNode": {
+          "FinalFields": {
+            "Account": "rLggTEwmTe3eJgyQbCSk4wQazow2TeKrtR",
+            "Balance": "996549831",
+            "Flags": 0,
+            "OwnerCount": 1,
+            "Sequence": 87540584
+          },
+          "LedgerEntryType": "AccountRoot",
+          "LedgerIndex": "D6511F55F7C7ADDFCDCE57EF5ECFC2357DB5B0860ADA83030E26EBAB7DB03F1B",
+          "PreviousFields": {
+            "Balance": "996547711",
+            "Sequence": 87540583
+          },
+          "PreviousTxnID": "A9D63AE4FA99A5E0E6A4F839576850A05E301494B1970530B8D6FD526A6D9551",
+          "PreviousTxnLgrSeq": 109039702
+        }
+      }
+    ],
+    "TransactionIndex": 13,
+    "TransactionResult": "tesSUCCESS"
+  },
+  "validated": true,
+  "status": "success"
+}

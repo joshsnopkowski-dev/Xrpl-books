@@ -1,0 +1,123 @@
+{
+  "close_time_iso": "2026-12-28T12:26:51Z",
+  "ctid": "C683B721000C0000",
+  "hash": "13F86D09B858AFAE0B9B62B1ACEF40E6DFCE4541C2FCA4757F3C9B5E711B3D8A",
+  "ledger_hash": "194896568B68C05E08B1909C70C9AE8E2CEAE8CE45B9648214526C49E124DAC5",
+  "ledger_index": 109295393,
+  "meta": {
+    "AffectedNodes": [
+      {
+        "ModifiedNode": {
+          "FinalFields": {
+            "Flags": 0,
+            "Owner": "r9hFuXX863MW6bUqtwcuR93DiNWaELwrFA",
+            "RootIndex": "21F4F9BD942820CD0409C657DA451B2483C8893C042E8977CEC3A52A49DCA950"
+          },
+          "LedgerEntryType": "DirectoryNode",
+          "LedgerIndex": "21F4F9BD942820CD0409C657DA451B2483C8893C042E8977CEC3A52A49DCA950",
+          "PreviousTxnID": "0BD45A27E0A4DFC1D8272979F945AA50D7DE22FCC10B6CC28F3EE9DBD2E09940",
+          "PreviousTxnLgrSeq": 109295352
+        }
+      },
+      {
+        "DeletedNode": {
+          "FinalFields": {
+            "Account": "rKAmWHpuP35UGJtjrLRSWj19RiC2DTRCuf",
+            "Amount": "25000000",
+            "CancelAfter": 851819200,
+            "Condition": "A025802048D5BA2E80F980B594E53A16744B68BDFA485C916774A861BF0C73641803F36F810120",
+            "Destination": "r9hFuXX863MW6bUqtwcuR93DiNWaELwrFA",
+            "DestinationNode": "0",
+            "FinishAfter": 851776000,
+            "Flags": 0,
+            "OwnerNode": "0",
+            "PreviousTxnID": "0BD45A27E0A4DFC1D8272979F945AA50D7DE22FCC10B6CC28F3EE9DBD2E09940",
+            "PreviousTxnLgrSeq": 109295352,
+            "Sequence": 108741143
+          },
+          "LedgerEntryType": "Escrow",
+          "LedgerIndex": "A0A2F4081A97AEBC830434E382616BDE97D3F94AFA8BA7117FDDD496BEDCE34F"
+        }
+      },
+      {
+        "ModifiedNode": {
+          "FinalFields": {
+            "Account": "r9hFuXX863MW6bUqtwcuR93DiNWaELwrFA",
+            "Balance": "83023980",
+            "Flags": 0,
+            "OwnerCount": 1,
+            "RegularKey": "rKAmWHpuP35UGJtjrLRSWj19RiC2DTRCuf",
+            "Sequence": 107026286
+          },
+          "LedgerEntryType": "AccountRoot",
+          "LedgerIndex": "BDB7674F729B413ABF5E8E6ED92D5C107574E0D327EF7B50368E1A8D985F0B66",
+          "PreviousFields": {
+            "Balance": "58024330",
+            "Sequence": 107026285
+          },
+          "PreviousTxnID": "0BD45A27E0A4DFC1D8272979F945AA50D7DE22FCC10B6CC28F3EE9DBD2E09940",
+          "PreviousTxnLgrSeq": 109295352
+        }
+      },
+      {
+        "ModifiedNode": {
+          "FinalFields": {
+            "Account": "rKAmWHpuP35UGJtjrLRSWj19RiC2DTRCuf",
+            "Balance": "3739387",
+            "Flags": 0,
+            "OwnerCount": 0,
+            "Sequence": 108741144
+          },
+          "LedgerEntryType": "AccountRoot",
+          "LedgerIndex": "CF852D89013AB483FB6CE721C37CF41956D8B3C48AACA7C47E3851CD3905F634",
+          "PreviousFields": {
+            "OwnerCount": 1
+          },
+          "PreviousTxnID": "0BD45A27E0A4DFC1D8272979F945AA50D7DE22FCC10B6CC28F3EE9DBD2E09940",
+          "PreviousTxnLgrSeq": 109295352
+        }
+      },
+      {
+        "ModifiedNode": {
+          "FinalFields": {
+            "Flags": 0,
+            "Owner": "rKAmWHpuP35UGJtjrLRSWj19RiC2DTRCuf",
+            "RootIndex": "E6B93F7ECC7879C459025564244DABD875E05B72A1BC334964A20BDA181DD79D"
+          },
+          "LedgerEntryType": "DirectoryNode",
+          "LedgerIndex": "E6B93F7ECC7879C459025564244DABD875E05B72A1BC334964A20BDA181DD79D",
+          "PreviousTxnID": "0BD45A27E0A4DFC1D8272979F945AA50D7DE22FCC10B6CC28F3EE9DBD2E09940",
+          "PreviousTxnLgrSeq": 109295352
+        }
+      }
+    ],
+    "TransactionIndex": 12,
+    "TransactionResult": "tesSUCCESS"
+  },
+  "tx_json": {
+    "Account": "r9hFuXX863MW6bUqtwcuR93DiNWaELwrFA",
+    "Condition": "A025802048D5BA2E80F980B594E53A16744B68BDFA485C916774A861BF0C73641803F36F810120",
+    "Fee": "350",
+    "Fulfillment": "A0228020F4DCBF64BE21A631D50458D024F436FDDE610E4066AEB232C18B62257AEEDC07",
+    "LastLedgerSequence": 109295411,
+    "Memos": [
+      {
+        "Memo": {
+          "MemoData": "57415645207C20686F757365206C6F6F702070726F6F66206F66206F7065726174696F6E207C2049662069742773206E6F74206D656173757261626C652C207765206469646E277420646F2069742E207C206C6F676F207368613235362039316130323532666364646439623963303732313833383734633063336232623236376563646266653930623635633762363730363061646165333632656136",
+          "MemoFormat": "746578742F706C61696E",
+          "MemoType": "57415645"
+        }
+      }
+    ],
+    "OfferSequence": 108741143,
+    "Owner": "rKAmWHpuP35UGJtjrLRSWj19RiC2DTRCuf",
+    "Sequence": 107026285,
+    "SigningPubKey": "EDF1D53BE4B3F5EC11E15FF16D94DFDB0AEB282C8B4B7DA1F95A30E5A40C4424B6",
+    "TransactionType": "EscrowFinish",
+    "TxnSignature": "834F99FE2D4F53E83269C7CE90A79F6D0C7D7025A6285024D8C444F1E0C8560963194046CEDF343822F78A3B68C68CA736C15587F4422336A36DAFBC7FBE4A05",
+    "date": 851776011,
+    "ledger_index": 109295393
+  },
+  "validated": true,
+  "status": "success"
+}

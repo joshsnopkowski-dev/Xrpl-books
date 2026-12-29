@@ -97,6 +97,8 @@ export async function writeReconciliationBundle({ outDir, account, network, paym
         destination_tag: p.destination_tag,
         source_tag: p.source_tag,
         invoice_id: p.invoice_id,
+        receipt_type: p.receipt_type || "Payment",
+        parent_batch_id: p.parent_batch_id || "",
         memo_utf8: p.memo_utf8,
       })),
       issuer_mismatch_payments: (mismatchList || []).map((p) => ({
@@ -110,6 +112,8 @@ export async function writeReconciliationBundle({ outDir, account, network, paym
         destination_tag: p.destination_tag,
         source_tag: p.source_tag,
         invoice_id: p.invoice_id,
+        receipt_type: p.receipt_type || "Payment",
+        parent_batch_id: p.parent_batch_id || "",
         memo_utf8: p.memo_utf8,
         reason: "issuer_mismatch",
       })),

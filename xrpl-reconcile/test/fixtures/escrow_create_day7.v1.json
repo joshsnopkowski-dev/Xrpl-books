@@ -1,0 +1,111 @@
+{
+  "Account": "rKAmWHpuP35UGJtjrLRSWj19RiC2DTRCuf",
+  "Amount": "25000000",
+  "CancelAfter": 851819500,
+  "Condition": "A02580202126BE85EEF950A693EF4F82EB9D275F3BEC8CE9A01A64C25241C6ECB117B002810120",
+  "Destination": "r9hFuXX863MW6bUqtwcuR93DiNWaELwrFA",
+  "Fee": "10",
+  "FinishAfter": 851776300,
+  "LastLedgerSequence": 109295446,
+  "Memos": [
+    {
+      "Memo": {
+        "MemoData": "486F757365206167656E7420616476616E6365202334363532",
+        "MemoFormat": "746578742F706C61696E"
+      }
+    },
+    {
+      "Memo": {
+        "MemoData": "57415645207C20686F757365206C6F6F702070726F6F66206F66206F7065726174696F6E207C2049662069742773206E6F74206D656173757261626C652C207765206469646E277420646F2069742E207C206C6F676F207368613235362039316130323532666364646439623963303732313833383734633063336232623236376563646266653930623635633762363730363061646165333632656136",
+        "MemoFormat": "746578742F706C61696E",
+        "MemoType": "57415645"
+      }
+    }
+  ],
+  "Sequence": 108741144,
+  "SigningPubKey": "EDF1D53BE4B3F5EC11E15FF16D94DFDB0AEB282C8B4B7DA1F95A30E5A40C4424B6",
+  "TransactionType": "EscrowCreate",
+  "TxnSignature": "E706B82083E72C249C4C3A9B7F0D3A5B50229607AE8006A049E8D49205D084041986CB7EAC69400994E06F920CC14615EC40FF5D1BF698EA272F581042EB6708",
+  "ctid": "C683B74400330000",
+  "date": 851776160,
+  "hash": "3CD19FC1C33E30507094A4CB7BEF348EE439FE7E704232AA1AFE863F9743774E",
+  "inLedger": 109295428,
+  "ledger_index": 109295428,
+  "meta": {
+    "AffectedNodes": [
+      {
+        "ModifiedNode": {
+          "FinalFields": {
+            "Flags": 0,
+            "Owner": "r9hFuXX863MW6bUqtwcuR93DiNWaELwrFA",
+            "RootIndex": "21F4F9BD942820CD0409C657DA451B2483C8893C042E8977CEC3A52A49DCA950"
+          },
+          "LedgerEntryType": "DirectoryNode",
+          "LedgerIndex": "21F4F9BD942820CD0409C657DA451B2483C8893C042E8977CEC3A52A49DCA950",
+          "PreviousTxnID": "13F86D09B858AFAE0B9B62B1ACEF40E6DFCE4541C2FCA4757F3C9B5E711B3D8A",
+          "PreviousTxnLgrSeq": 109295393
+        }
+      },
+      {
+        "CreatedNode": {
+          "LedgerEntryType": "Escrow",
+          "LedgerIndex": "B38C4385DED5443D57D0705A9FDEE159FFDDCC1CAE6E9E94E1F7553CB0DEB5C8",
+          "NewFields": {
+            "Account": "rKAmWHpuP35UGJtjrLRSWj19RiC2DTRCuf",
+            "Amount": "25000000",
+            "CancelAfter": 851819500,
+            "Condition": "A02580202126BE85EEF950A693EF4F82EB9D275F3BEC8CE9A01A64C25241C6ECB117B002810120",
+            "Destination": "r9hFuXX863MW6bUqtwcuR93DiNWaELwrFA",
+            "FinishAfter": 851776300,
+            "Sequence": 108741144
+          }
+        }
+      },
+      {
+        "ModifiedNode": {
+          "LedgerEntryType": "AccountRoot",
+          "LedgerIndex": "BDB7674F729B413ABF5E8E6ED92D5C107574E0D327EF7B50368E1A8D985F0B66",
+          "PreviousTxnID": "5DF0ED96CB13EAB8982736244EFE5DD036E293B433F3CC630F4F730D944979CF",
+          "PreviousTxnLgrSeq": 109295402
+        }
+      },
+      {
+        "ModifiedNode": {
+          "FinalFields": {
+            "Account": "rKAmWHpuP35UGJtjrLRSWj19RiC2DTRCuf",
+            "Balance": "3739387",
+            "Flags": 0,
+            "OwnerCount": 1,
+            "Sequence": 108741145
+          },
+          "LedgerEntryType": "AccountRoot",
+          "LedgerIndex": "CF852D89013AB483FB6CE721C37CF41956D8B3C48AACA7C47E3851CD3905F634",
+          "PreviousFields": {
+            "Balance": "28739397",
+            "OwnerCount": 0,
+            "Sequence": 108741144
+          },
+          "PreviousTxnID": "E51470985AB32C443A0DA8183F00C0AB801A33601D26D5D4989B5431493084FC",
+          "PreviousTxnLgrSeq": 109295402
+        }
+      },
+      {
+        "ModifiedNode": {
+          "FinalFields": {
+            "Flags": 0,
+            "Owner": "rKAmWHpuP35UGJtjrLRSWj19RiC2DTRCuf",
+            "RootIndex": "E6B93F7ECC7879C459025564244DABD875E05B72A1BC334964A20BDA181DD79D"
+          },
+          "LedgerEntryType": "DirectoryNode",
+          "LedgerIndex": "E6B93F7ECC7879C459025564244DABD875E05B72A1BC334964A20BDA181DD79D",
+          "PreviousTxnID": "13F86D09B858AFAE0B9B62B1ACEF40E6DFCE4541C2FCA4757F3C9B5E711B3D8A",
+          "PreviousTxnLgrSeq": 109295393
+        }
+      }
+    ],
+    "TransactionIndex": 51,
+    "TransactionResult": "tesSUCCESS"
+  },
+  "validated": true,
+  "status": "success"
+}

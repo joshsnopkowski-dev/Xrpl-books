@@ -17,14 +17,15 @@ function parseArgs(argv) {
 async function main() {
   const opts = parseArgs(process.argv.slice(2));
   if (opts.help || opts.h || !opts.account) {
-    console.log("Usage: xrpl-compliance-export --account <rAddr1[,rAddr2,...]> [--network testnet|mainnet] [--out ./output]");
+    console.log("Usage: xrpl-compliance-export --account <rAddr1[,rAddr2,...]> [--network testnet|mainnet] [--locked-balances] [--out ./output]");
     process.exit(opts.help || opts.h ? 0 : 1);
   }
   const accounts = opts.account.split(",").map((s) => s.trim()).filter(Boolean);
   const network = opts.network || "testnet";
   const outDir = opts.out || "./output";
+  const includeLockedBalances = opts["locked-balances"] === "true" || opts.lockedBalances === "true";
 
-  const data = await fetchComplianceExport({ accounts, network });
+  const data = await fetchComplianceExport({ accounts, network, includeLockedBalances });
   const { files } = await writeComplianceBundle({ outDir, data });
   console.log(JSON.stringify({ network, accounts, ledger_index: data.metadata.ledger_index, counts: data.counts, files }, null, 2));
 }

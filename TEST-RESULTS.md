@@ -1,77 +1,76 @@
-# XRPL Picks-and-Shovels Suite — Verification & Test Results
+# XRPL Books — Verification & Test Results
 
-**Verified:** Monday, Dec 21, 2026 (EST / UTC-5)
-**Cost:** $0.00 (XRPL Testnet faucet + public read-only Mainnet/Testnet RPC only)
-**Publishing / External Accounts:** None (local only, ready for Josh's review)
+**Suite run:** Tuesday, Dec 29, 2026 (UTC)
+**Command:** `npm test` on Node v22.24.0
+**Result:** 43 tests, 42 passed, 0 failed, 1 skipped
+**Skip reason:** the PDF/UA end-to-end case is skipped when the local veraPDF binary is not installed
+**Cost:** $0.00 (public read-only Mainnet/Testnet RPC; no paid services)
+**Publishing / External Accounts:** None
+
+The Dec 21, 2026 Testnet sample files remain the historical sample outputs. They are not a claim that the current suite still has 11 tests.
 
 ---
 
 ## Summary Pass/Fail Matrix
 
-| Suite / Module | Tests Run | Passed | Failed | Live Network Verified |
-|---|---:|---:|---:|---|
-| `shared/` (RPC, time, hex, currency, CSV) | 4 | **4** | 0 | Unit tests |
-| Module 1: `xrpl-reconcile` | 3 | **3** | 0 | XRPL Testnet (24 real payments: XRP + test-RLUSD) |
-| Module 2: `pdfua-x402-api` | 1 (6-step E2E) | **1** | 0 | XRPL Testnet (402 -> signed tx -> 200 veraPDF -> 409 replay -> API-key 200 -> 400 non-PDF) |
-| Module 3: `xrpl-compliance-export` | 3 | **3** | 0 | XRPL Testnet (all 4 live object types) + XRPL Mainnet (read-only RPC) |
-| **Total** | **11** | **11** | **0** | **100% PASS** |
+| Suite / Module | Tests Run | Passed | Failed | Skipped | Notes |
+|---|---:|---:|---:|---:|---|
+| `shared/` (RPC, time, hex, currency, CSV) | 4 | **4** | 0 | 0 | Unit tests |
+| Module 1: `xrpl-reconcile` | 29 | **29** | 0 | 0 | Unit + live Testnet export + offline Mainnet fixtures |
+| Module 2: `pdfua-x402-api` | 2 | **1** | 0 | 1 | Payment-only source check passed; E2E skipped without veraPDF |
+| Module 3: `xrpl-compliance-export` | 8 | **8** | 0 | 0 | Unit + live Testnet/Mainnet + locked-balance fixtures |
+| **Total** | **43** | **42** | **0** | **1** | **42 passed, 1 skipped** |
 
 ---
 
-## Module 1 — `xrpl-reconcile` Live Testnet Proof
+## Module 1 — `xrpl-reconcile`
+
+Receipt export now covers successful `Payment`, `CheckCash`, `EscrowFinish`, `EscrowCancel` (refund to the original sender), and `PaymentChannelClaim` rows whose channel `Balance` increased. `EscrowCreate` is not exported as income. Close-only or renew-only channel claims are not receipts.
+
+Exports include `receipt_type` and `parent_batch_id` (`meta.ParentBatchID`). Inputs may use `meta`, expanded-ledger `metaData`, or API v2 `tx_json`.
+
+Mainnet RLUSD invoice matching still requires issuer `rMxCKbEDwqr76QuheSUMdEGf4B9xJ8m5De` and records `issuer_mismatch` when the issuer is wrong or missing. That check applies to CheckCash and other receipt paths, not only Payment.
+
+### Offline Mainnet fixtures (Days 7–8 research hashes, fetched once)
+
+- CheckCash `057021B8E9C2C8FE07FCB501B2C350CFE0CC38E0F8A46101DB011DAB3CB98E63`: delivered RLUSD `0.392185`, sender/InvoiceID from the DeletedNode Check
+- EscrowFinish `13F86D09B858AFAE0B9B62B1ACEF40E6DFCE4541C2FCA4757F3C9B5E711B3D8A`: 25 XRP from the DeletedNode Escrow, not the 24.999650 XRP balance delta
+- EscrowCreate `3CD19FC1C33E30507094A4CB7BEF348EE439FE7E704232AA1AFE863F9743774E` and `909F65D4FB54F97BF2828A013E02955577B68AB4F56DBA9849BE18D90B5F8B55`: not receipts
+- Inner Batch Payment `1202E73C82D97DF620ECE596EE551B765D72CF79E13D5DCFFD6F7753FCB165DE`: `parent_batch_id` `9B1933B4DB44E5AAC5D6EBEDAC7D4800A495A8E4E1E2297C405682C67B371E88`
+- Payment `035A27AB14A31FDCDE1EEF289A8C139CCEECBD827C7FC4AC4ABCF21B939C0211`: delivered `203870000` drops
+
+Days 7–8 did not record an EscrowCancel or PaymentChannelClaim hash. Those paths use later live Mainnet hashes saved as fixtures: EscrowCancel `A7F919386B2ED096440D6C4E0425EF63FC264453B0A70A86D7F9739037ABF301`, PaymentChannelClaim `6DBAAA0621C9D464AF6FB7E9A7C12BBE45A5A8D8274FD037B69C42CA33B8267B`, close-only claim `E271B1200BB3796D5F96685A4231073AFB8E773BF31A7D06432F691BFD3D0AE6`.
+
+### Historical Dec 21, 2026 Testnet sample
 
 - **Merchant Testnet Account:** `rEXa6j7EfSLCdD4b55ZcK9m2dDH1kaDHMW`
-- **Test-RLUSD Issuer Account:** `r3N2JXdX1se8TeRrrmyjUrYHLwjHTrSp2W` (canonical hex `524C555344000000000000000000000000000000`)
-- **Testnet Ledger Range:** `683507` – `683542`
-- **Payments Exported:** `24` total (23 scripted payments + 1 Testnet faucet funding payment; 23 incoming `tesSUCCESS`, 1 outgoing)
-- **Reconciliation Counts (20 invoices evaluated):**
-  - `exact_match`: **16** (8 XRP by DestinationTag, 3 XRP by InvoiceID, 4 RLUSD, 1 split 2-installment XRP payment)
-  - `underpaid`: **2** (1 XRP short by 1.5, 1 RLUSD short by 7.5)
-  - `overpaid`: **1** (XRP over by 0.75)
-  - `missing`: **1** (unpaid invoice `INV-2026-7001`)
-  - `unmatched_payment`: **3** (faucet funding, no-tag binary-memo `DEADBEEF0102FF`, unknown tag `999999`)
-- **Representative Real Testnet Tx Hashes:**
-  - XRP DestinationTag + SourceTag + UTF-8 Memo (`INV-2026-1001`): `9AFF845CF260FEAF8538C8C80FBA6BCC2D8A3B8F2344BE23592C0F7D771ACEB8` (Ledger `683507`)
-  - XRP InvoiceID SHA-256 (`INV-2026-2001`): `8CAE80652FC210CDC0A2539A2819B632954F1378A3435C772ECB21D7479B58BC` (Ledger `683518`)
-  - Test-RLUSD Payment (`INV-2026-3001`): `ADD335D40FF29BDEF2A77A3EFA6341B0720E48866A07D04140B1E86A0555E434` (Ledger `683522`)
-  - Unmatched binary hex Memo: `F04439C54144FF7030559BA5BF99EE0D8C950B4F1B7A338AC8F9661B4AF39107` (Ledger `683539`)
-  - Outgoing merchant payment: `41BE11C0AD53F586A669E949EFE4F7B802CFA1714A8694306F935EAFE66ED8E0` (Ledger `683542`)
+- **Payments Exported in that sample:** 24
+- **Reconciliation Counts (20 invoices):** 16 exact_match, 2 underpaid, 1 overpaid, 1 missing, 3 unmatched_payment
 - **Sample Output Files:** `xrpl-reconcile/sample-output/{invoices.csv,transactions.csv,reconciliation.csv,proof-of-payment.md,summary.json}`
 
----
-
-## Module 2 — `pdfua-x402-api` Live Testnet Proof
-
-- **veraPDF Runtime:** `veraPDF 1.30.4` (`/workspace/money/tools/verapdf/verapdf`, Java 21 JRE)
-- **Verified E2E Flow:**
-  - Unpaid `POST /validate` -> `HTTP 402` with x402 v2 `PAYMENT-REQUIRED` header (`xrpl:1`, `10000` drops)
-  - Real Signed XRPL Testnet Payment -> `HTTP 200` with `PAYMENT-RESPONSE` header and veraPDF PDF/UA-1 JSON (`before-untagged.pdf`: `compliant: false`, `failed_rules: 10`, `failed_checks: 3291`)
-  - Replay attempt with identical `PAYMENT-SIGNATURE` -> `HTTP 409` (`payment_already_consumed`)
-  - `X-API-Key` local stub on `after-pdfua1.pdf` -> `HTTP 200` (`compliant: true`, `failed_rules: 0`, `payment_rail: "api-key-stub"`)
-  - Non-PDF upload -> `HTTP 400`
-- **Verified Testnet Run (final full-suite run):**
-  - Merchant: `rwT9DzLqMzKveZZMUi3xT3koSDcw9bCmQB` | Payer: `r9ckhj26GXJLr1iZovNuQGNVqAgD3XWQet`
-  - Tx Hash: `1D7D0873CF9C2E072E6D14558C3EAD78281EA36472755E13743E60FF8D79E89A` (Ledger `683701`, settled via `xrpl-testnet-direct`)
-- **Facilitator Note:** `https://xrpl-facilitator-testnet.t54.ai/supported` is reachable (HTTP 200, `x402Version: 2`, `scheme: "exact"`, `network: "xrpl:1"`). During `/settle`, the server attempts T54 facilitator settlement first and falls back cleanly to direct XRPL Testnet on-ledger submission & validation (`xrpl-testnet-direct`) so local verification is deterministic and resilient.
-- **Sample Output Files:** `pdfua-x402-api/sample-output/{402-challenge.json,200-x402-untagged-report.json,200-apikey-compliant-report.json}`
+The live Testnet reconcile test still reads that merchant account and expects at least 23 payments.
 
 ---
 
-## Module 3 — `xrpl-compliance-export` Live Testnet & Mainnet Proof
+## Module 2 — `pdfua-x402-api`
 
-- **Live XRPL Amendments Confirmed Enabled (Testnet & Mainnet):** `Credentials`, `MPTokensV1`, `PermissionedDomains`, `PermissionedDEX`
-- **Testnet Accounts Created & Exported:**
-  - Issuer: `rhcS3u4iwzTTKTkKb6ahDFyJeNPRiXyCWt`
-  - Holder: `rwC4R5XhGmb22NXfBWbyNEGUVkAjy7Q7Ax`
-  - Export Ledger Index: `683634`
-  - `MPTokenIssuanceID`: `000A6E65279BEB305BBAFBF68E476BB1652090CBFBE2E26B`
-- **Real Testnet Creation Tx Hashes (all `tesSUCCESS`):**
-  - `CredentialCreate`: `A8A013BBC94C281CDBCF47BB31E823AFA05E5B4676A238CABC13CE316E43CDC6` (Ledger `683622`)
-  - `CredentialAccept`: `C71A630AB2A25D3FFFC1A745C3D89046DF4BED20195CFD39254E7CCE2E60C912` (Ledger `683624`)
-  - `MPTokenIssuanceCreate`: `4454E8E285710282A162D527FBD68AF580E448B77099DE211505400564829911` (Ledger `683626`)
-  - `MPTokenAuthorize` (holder opt-in): `A0E93B5F8AB423C8F412F0AFACFEE66F5F93627F4BBF4658B29D381901566B9F` (Ledger `683628`)
-  - `MPTokenAuthorize` (issuer approve): `9E9AC1F70BB332FFF68CF163A268B91D2620C035647D010EA087C5369B473273` (Ledger `683630`)
-  - `Payment` (25,000 MPT units): `3C5178E83A3A262355B1822D19988EB03C48A80DCBEC02BCB621B0EFF31BB27B` (Ledger `683632`)
-  - `PermissionedDomainSet`: `59F7DC8A030FCDF4B73F27D42976C0F6448F6F187F0B39C267A720A20E2396FA` (Ledger `683634`)
-- **Live Mainnet Read-Only Verification:** Queried RLUSD Mainnet issuer (`rMxCKbEDwqr76QuheSUMdEGf4B9xJ8m5De`) cleanly via server-side `account_objects` type filters (`credential`, `mpt_issuance`, `mptoken`, `permissioned_domain`) with pinned ledger index pagination.
-- **Sample Output Files:** `xrpl-compliance-export/sample-output/{compliance-report.json,credentials.csv,mpt-issuances.csv,mpt-tokens.csv,permissioned-domains.csv}`
+x402 settlement remains Payment-only. The Dec 29 suite added an offline check that `verifyAndSettleX402` still rejects any `TransactionType` other than `Payment`.
+
+The PDF/UA end-to-end case is skipped in this environment because `/workspace/money/tools/verapdf/verapdf` is not installed.
+
+Historical Dec 21, 2026 Testnet proof remains in `pdfua-x402-api/sample-output/`. The Dec 29 test run writes temporary reports under the OS temp directory and does not rewrite those checked-in samples.
+
+---
+
+## Module 3 — `xrpl-compliance-export`
+
+Default export still covers Credential, MPTokenIssuance, MPToken, and PermissionedDomain. `--locked-balances` adds open Escrow and PayChannel objects. Token and MPT escrow amounts are recorded from the escrow `Amount`, and `LockedAmount` is exported when the object carries that field. MPTokenIssuance and MPToken CSV rows also include `locked_amount` when present.
+
+Live Testnet objects from the Dec 21 sample are unchanged: issuer `rhcS3u4iwzTTKTkKb6ahDFyJeNPRiXyCWt`, holder `rwC4R5XhGmb22NXfBWbyNEGUVkAjy7Q7Ax`.
+
+---
+
+## Earlier recorded runs
+
+- Dec 21, 2026: original 11-test Testnet verification write-up. That count is stale.
+- Dec 24, 2026: issuer-matching work reported 23 passed and 1 skipped.

@@ -1,0 +1,16 @@
+{
+  "Account": "rHXgaJLpjDe4jsAiF8atNrRfS6eYrjPYPB",
+  "Amount": {
+    "currency": "D0A552D0A0000000000000000000000000000000",
+    "issuer": "rBZ68iWChEKoUmLe49k5hsQ9fXVhocVFVU",
+    "value": "4661"
+  },
+  "CancelAfter": 840908216,
+  "Condition": "A0258020B82C2C12B67DF708E20058FC7D6B120FF5F88074126B7C879A1108D20506A66E810100",
+  "Destination": "rM6TawNJDJdob89JknBBgGPspB9nmZ9A8A",
+  "DestinationTag": 1465212013,
+  "FinishAfter": 840908201,
+  "Sequence": 106894460,
+  "LedgerEntryType": "Escrow",
+  "index": "7488CEC2EAA23FDABBFF24E60A59536EFFCF9B31CA6B345BFB93ED53D30151A6"
+}

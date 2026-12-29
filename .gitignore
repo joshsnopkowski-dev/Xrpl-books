@@ -7,3 +7,12 @@ node_modules/
 **/.testnet-run.json
 *.seed.json
 tmp/
+out/
+output/
+coverage/
+*.bak
+*~
+backup/
+backups/
+.idea/
+.vscode/

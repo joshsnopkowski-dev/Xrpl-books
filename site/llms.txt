@@ -1,0 +1,37 @@
+# XRPL Books
+
+> XRPL Books (https://xrplbooks.com) is an independent open-source developer-tools project. It provides MIT-licensed command-line tools for accountant-ready RLUSD and XRP payment reconciliation, auditor-ready XRPL compliance exports, and a dual-rail PDF/UA-1 accessibility validator API.
+
+XRPL Books is an independent open-source and developer tools project, not affiliated with, endorsed by, or sponsored by Ripple Labs Inc. or the XRP Ledger Foundation. "XRP" is a registered trademark of the XRP Ledger Foundation.
+
+## Tools (MIT License, source on GitHub)
+
+- [xrpl-reconcile](https://github.com/joshsnopkowski-dev/Xrpl-books/tree/main/xrpl-reconcile): RLUSD & XRP Business Reconciliation Kit. A read-only CLI and library that exports incoming and outgoing XRP and IOU/RLUSD receipts from public XRPL nodes with DestinationTag, SourceTag, InvoiceID, decoded Memos (UTF-8 and raw hex), receipt_type, parent_batch_id, and delivered amounts. Receipt types include Payment, CheckCash, EscrowFinish, EscrowCancel refunds, and PaymentChannelClaim balance increases. EscrowCreate is not income. It matches incoming receipts to an invoice CSV and flags exact_match, underpaid, overpaid, missing, issuer_mismatch and unmatched_payment. Mainnet RLUSD matching requires issuer rMxCKbEDwqr76QuheSUMdEGf4B9xJ8m5De.
+- [xrpl-compliance-export](https://github.com/joshsnopkowski-dev/Xrpl-books/tree/main/xrpl-compliance-export): Read-only CLI that exports XRPL Credential, MPTokenIssuance, MPToken and PermissionedDomain ledger objects as auditor-ready CSV and JSON. Optional --locked-balances lists open Escrow and PayChannel objects.
+- [pdfua-x402-api](https://github.com/joshsnopkowski-dev/Xrpl-books/tree/main/pdfua-x402-api): Dual-rail PDF/UA-1 accessibility validator API that wraps veraPDF, with x402 payment gating on XRPL Testnet and a local API-key bypass stub.
+
+Source repository: https://github.com/joshsnopkowski-dev/Xrpl-books
+
+## Pages
+
+- [Home](https://xrplbooks.com/): overview of the three tools, real XRPL Testnet sample output from Dec 21, 2026, pricing preview, FAQ and early-access waitlist.
+- [RLUSD & XRP reconciliation CSV guide](https://xrplbooks.com/rlusd-reconciliation-csv/): how DestinationTag, SourceTag, InvoiceID and decoded Memo fields are exported and matched to invoices.
+- [Privacy & Cookie Notice](https://xrplbooks.com/privacy/): no cookies, analytics or tracking; Cloudflare Pages hosting; how waitlist emails are used.
+- [Terms of Use](https://xrplbooks.com/terms/): MIT-licensed software provided as-is, not accounting, tax or legal advice, nothing for sale yet.
+
+## Sample output (real XRPL Testnet verification, Dec 21, 2026)
+
+- [transactions.csv](https://xrplbooks.com/samples/transactions.csv)
+- [reconciliation.csv](https://xrplbooks.com/samples/reconciliation.csv)
+- [proof-of-payment.md](https://xrplbooks.com/samples/proof-of-payment.md)
+- [compliance-report.json](https://xrplbooks.com/samples/compliance-report.json)
+
+## Pricing status
+
+- Open-source CLI (MIT): $0, available on GitHub.
+- Accounting templates (QuickBooks / Xero mapping packs): planned paid add-on, waitlist only.
+- Hosted SaaS (scheduled exports, webhooks, multi-wallet reconciliation): planned paid tier, early-access waitlist only.
+
+## Contact
+
+- Email: josh@xrplbooks.com

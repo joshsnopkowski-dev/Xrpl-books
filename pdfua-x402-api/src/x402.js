@@ -267,6 +267,8 @@ export async function verifyAndSettleX402({
     return { ok: false, status: 409, error: "payment_already_consumed", tx_hash: txHash };
   }
 
+  // x402 exact settlement stays Payment-only. CheckCash, EscrowFinish, and
+  // PaymentChannelClaim are bookkeeping receipt types, not x402 settlement.
   if (decodedTx.TransactionType !== "Payment") {
     return { ok: false, status: 402, error: "tx_not_payment" };
   }

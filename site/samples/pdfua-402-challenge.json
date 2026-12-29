@@ -1,0 +1,24 @@
+{
+  "x402Version": 2,
+  "error": "Payment required to validate PDF/UA-1 document",
+  "resource": {
+    "url": "/validate",
+    "description": "PDF/UA-1 accessibility validation via veraPDF",
+    "mimeType": "application/json"
+  },
+  "accepts": [
+    {
+      "scheme": "exact",
+      "network": "xrpl:1",
+      "asset": "XRP",
+      "payTo": "rwT9DzLqMzKveZZMUi3xT3koSDcw9bCmQB",
+      "amount": "10000",
+      "maxTimeoutSeconds": 600,
+      "extra": {
+        "sourceTag": 20260601,
+        "invoiceId": "PDFUA-1797889267960-C779B6E7",
+        "facilitatorUrl": "https://xrpl-facilitator-testnet.t54.ai"
+      }
+    }
+  ]
+}

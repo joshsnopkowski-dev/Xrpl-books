@@ -1,0 +1,56 @@
+{
+  "account": "r4qUkRkAREXZ1ZYvdKchiREgcjEs9B3EAb",
+  "account_objects": [
+    {
+      "Account": "r4qUkRkAREXZ1ZYvdKchiREgcjEs9B3EAb",
+      "Amount": "1000000",
+      "Balance": "402861",
+      "Destination": "rLggTEwmTe3eJgyQbCSk4wQazow2TeKrtR",
+      "DestinationNode": "3",
+      "Flags": 0,
+      "LedgerEntryType": "PayChannel",
+      "OwnerNode": "0",
+      "PreviousTxnID": "6DBAAA0621C9D464AF6FB7E9A7C12BBE45A5A8D8274FD037B69C42CA33B8267B",
+      "PreviousTxnLgrSeq": 109039702,
+      "PublicKey": "EDC1F40B6AD6195E0F3AE37B7DBFC3708C02B5C462B602780EF0EABB760FD4151B",
+      "Sequence": 82236603,
+      "SettleDelay": 1209600,
+      "index": "5231E28222893B630A6E1F60927FB0E342A18F68E65F1FC0AF9EC4E464A9043F"
+    },
+    {
+      "Account": "r4qUkRkAREXZ1ZYvdKchiREgcjEs9B3EAb",
+      "Amount": "1000000",
+      "Balance": "0",
+      "Destination": "rJiAX3Xk2Fq3KJrjsGajrB5LENZq7VCwAd",
+      "DestinationNode": "0",
+      "Flags": 0,
+      "LedgerEntryType": "PayChannel",
+      "OwnerNode": "0",
+      "PreviousTxnID": "66899C1F62EA466B182B73BD1EDB2948E3C9B1A7CAFDA487C5C8E8EF563CC9D8",
+      "PreviousTxnLgrSeq": 108345689,
+      "PublicKey": "EDC1F40B6AD6195E0F3AE37B7DBFC3708C02B5C462B602780EF0EABB760FD4151B",
+      "Sequence": 82236602,
+      "SettleDelay": 1209600,
+      "index": "93C5AA2EA2A1C79BD8F4EA779E3E36CDE50B61C63C1A8A193B8C950E73F81414"
+    },
+    {
+      "Account": "r4qUkRkAREXZ1ZYvdKchiREgcjEs9B3EAb",
+      "Amount": "1000000",
+      "Balance": "0",
+      "Destination": "rLggTEwmTe3eJgyQbCSk4wQazow2TeKrtR",
+      "DestinationNode": "0",
+      "Flags": 0,
+      "LedgerEntryType": "PayChannel",
+      "OwnerNode": "0",
+      "PreviousTxnID": "F86020544B2D4542C0499D0C0810DA03BFF2CB9A554747C6256C17D9CE0D899D",
+      "PreviousTxnLgrSeq": 88527455,
+      "PublicKey": "EDC1F40B6AD6195E0F3AE37B7DBFC3708C02B5C462B602780EF0EABB760FD4151B",
+      "SettleDelay": 1209600,
+      "index": "BFD3D5C575CEC3E2A72833C239168B8544526B2523C5985065A9784F7876DF1A"
+    }
+  ],
+  "ledger_hash": "89E9DCA634D3C4C9FFF89F8A33E3B1FEE39761DA4C9EBBDEB12BFCEB430ACB60",
+  "ledger_index": 109319328,
+  "validated": true,
+  "status": "success"
+}

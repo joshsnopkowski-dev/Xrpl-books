@@ -12,18 +12,23 @@ const CREDENTIAL_COLS = [
 
 const MPT_ISSUANCE_COLS = [
   "ledger_object_id", "ledger_index", "mpt_issuance_id", "issuer", "sequence",
-  "asset_scale", "max_amount", "outstanding_amount", "transfer_fee",
+  "asset_scale", "max_amount", "outstanding_amount", "locked_amount", "transfer_fee",
   "metadata_utf8", "metadata_hex", "flags_raw", "flags_decoded",
 ];
 
 const MPT_TOKEN_COLS = [
   "ledger_object_id", "ledger_index", "account", "mpt_issuance_id",
-  "mpt_amount", "locked", "authorized", "flags_raw", "flags_decoded",
+  "mpt_amount", "locked_amount", "locked", "authorized", "flags_raw", "flags_decoded",
 ];
 
 const DOMAIN_COLS = [
   "domain_id", "ledger_index", "owner", "sequence",
   "accepted_credentials_count", "accepted_credentials_summary",
+];
+
+const LOCKED_BALANCE_COLS = [
+  "object_type", "ledger_object_id", "ledger_index", "account", "destination",
+  "currency", "issuer", "locked_amount", "destination_tag", "source_tag",
 ];
 
 export async function writeComplianceBundle({ outDir, data }) {
@@ -35,6 +40,7 @@ export async function writeComplianceBundle({ outDir, data }) {
     mptIssuancesCsv: path.join(outDir, "mpt-issuances.csv"),
     mptTokensCsv: path.join(outDir, "mpt-tokens.csv"),
     permissionedDomainsCsv: path.join(outDir, "permissioned-domains.csv"),
+    lockedBalancesCsv: path.join(outDir, "locked-balances.csv"),
   };
 
   await Promise.all([
@@ -47,13 +53,13 @@ export async function writeComplianceBundle({ outDir, data }) {
     fs.writeFile(
       files.mptIssuancesCsv,
       toCsv(data.mpt_issuances, MPT_ISSUANCE_COLS, {
-        numericColumns: new Set(["ledger_index", "sequence", "asset_scale", "max_amount", "outstanding_amount", "transfer_fee", "flags_raw"]),
+        numericColumns: new Set(["ledger_index", "sequence", "asset_scale", "max_amount", "outstanding_amount", "locked_amount", "transfer_fee", "flags_raw"]),
       }),
       "utf8"
     ),
     fs.writeFile(
       files.mptTokensCsv,
-      toCsv(data.mpt_tokens, MPT_TOKEN_COLS, { numericColumns: new Set(["ledger_index", "mpt_amount", "flags_raw"]) }),
+      toCsv(data.mpt_tokens, MPT_TOKEN_COLS, { numericColumns: new Set(["ledger_index", "mpt_amount", "locked_amount", "flags_raw"]) }),
       "utf8"
     ),
     fs.writeFile(
@@ -62,6 +68,18 @@ export async function writeComplianceBundle({ outDir, data }) {
       "utf8"
     ),
   ]);
+
+  if (data.metadata?.include_locked_balances) {
+    await fs.writeFile(
+      files.lockedBalancesCsv,
+      toCsv(data.locked_balances || [], LOCKED_BALANCE_COLS, {
+        numericColumns: new Set(["ledger_index", "locked_amount", "destination_tag", "source_tag"]),
+      }),
+      "utf8"
+    );
+  } else {
+    delete files.lockedBalancesCsv;
+  }
 
   return { files };
 }

@@ -1,0 +1,111 @@
+{
+  "Account": "rNSiXfmyuEiBULqUKBQTGgbyUR64n4oUPd",
+  "Channel": "96B9C4A2A789C7ECDD8D62A1822107FC3B8E9CC6B6184CFEEE6EAF7402542B7F",
+  "Fee": "12",
+  "Flags": 131072,
+  "LastLedgerSequence": 105312898,
+  "Sequence": 104375430,
+  "SigningPubKey": "02E3ED20BB4997F76CEB994C768161A842AFCB40F007A70D07E32ABAF2A9AEFEDC",
+  "TransactionType": "PaymentChannelClaim",
+  "TxnSignature": "3045022100C757F19F0E61F4376A7965AE3E20E7945DFB4DB4CB808552C1BFE8DAD4B2DA070220509CE649D1AA5041511FEBE0328BE24EB2CE6C28C4248355FA2978314D323494",
+  "hash": "E271B1200BB3796D5F96685A4231073AFB8E773BF31A7D06432F691BFD3D0AE6",
+  "ctid": "C646F27300160000",
+  "meta": {
+    "AffectedNodes": [
+      {
+        "ModifiedNode": {
+          "FinalFields": {
+            "Flags": 0,
+            "Owner": "rNSiXfmyuEiBULqUKBQTGgbyUR64n4oUPd",
+            "RootIndex": "0D3A6C73CCCF2FC30436061017F9AE84FE8C1577B6E2C682BE9A56FA88BF3DE8"
+          },
+          "LedgerEntryType": "DirectoryNode",
+          "LedgerIndex": "0D3A6C73CCCF2FC30436061017F9AE84FE8C1577B6E2C682BE9A56FA88BF3DE8",
+          "PreviousTxnID": "EB53EF00CED7AA248BC4AE33BED96895F686D4831747B2784572985A9A49F660",
+          "PreviousTxnLgrSeq": 105138611
+        }
+      },
+      {
+        "ModifiedNode": {
+          "FinalFields": {
+            "Account": "rDo1w1RULXBMqmDpy3sPmkaiGRfxx1iGAX",
+            "Balance": "16999992",
+            "FirstNFTokenSequence": 83298475,
+            "Flags": 0,
+            "MintedNFTokens": 1,
+            "OwnerCount": 49,
+            "Sequence": 83298939
+          },
+          "LedgerEntryType": "AccountRoot",
+          "LedgerIndex": "8E77F467AFE60B6FC58F237B67B9F801F4C01BBDE61B4527CD9BF14F03DB3E77",
+          "PreviousFields": {
+            "Balance": "13999992",
+            "OwnerCount": 50
+          },
+          "PreviousTxnID": "7CEDCA435AC64BA1F8069418BC3C024F3423F5BB06E3C87914307ACA70F913F0",
+          "PreviousTxnLgrSeq": 104557141
+        }
+      },
+      {
+        "DeletedNode": {
+          "FinalFields": {
+            "Account": "rDo1w1RULXBMqmDpy3sPmkaiGRfxx1iGAX",
+            "Amount": "7554517",
+            "Balance": "4554517",
+            "Destination": "rNSiXfmyuEiBULqUKBQTGgbyUR64n4oUPd",
+            "DestinationNode": "0",
+            "Flags": 0,
+            "OwnerNode": "2",
+            "PreviousTxnID": "0758828CD0CA3220704FAD414A3F1D8FB4005FFA3A555181BDDFAA5DE3A6EDD1",
+            "PreviousTxnLgrSeq": 104557010,
+            "PublicKey": "EDDF79C4EC993C660CBCA2A9EF91835E59FB55CFE315BEF6F109C44CDA8A43E888",
+            "Sequence": 83298938,
+            "SettleDelay": 86400
+          },
+          "LedgerEntryType": "PayChannel",
+          "LedgerIndex": "96B9C4A2A789C7ECDD8D62A1822107FC3B8E9CC6B6184CFEEE6EAF7402542B7F"
+        }
+      },
+      {
+        "ModifiedNode": {
+          "FinalFields": {
+            "Flags": 0,
+            "IndexPrevious": "1",
+            "Owner": "rDo1w1RULXBMqmDpy3sPmkaiGRfxx1iGAX",
+            "RootIndex": "24584423182FBF61BD08D3E8CA26F2632E276091467BED764D78BC686626D5B7"
+          },
+          "LedgerEntryType": "DirectoryNode",
+          "LedgerIndex": "B7850BBA46B457057EA48223A383B950F22F1E691E71B7080445DC9E20C45DBE",
+          "PreviousTxnID": "FC323294ECC9201D113E88EAE2D6E1F1E0A8B0C516EA79E60303B1D83E6CC569",
+          "PreviousTxnLgrSeq": 104556977
+        }
+      },
+      {
+        "ModifiedNode": {
+          "FinalFields": {
+            "Account": "rNSiXfmyuEiBULqUKBQTGgbyUR64n4oUPd",
+            "Balance": "21798617",
+            "Flags": 0,
+            "OwnerCount": 0,
+            "Sequence": 104375431
+          },
+          "LedgerEntryType": "AccountRoot",
+          "LedgerIndex": "FBEDCA2AE99654E897ACEFA9DF056C29AC963F9E1E7186E4ABBA074238796068",
+          "PreviousFields": {
+            "Balance": "21798629",
+            "Sequence": 104375430
+          },
+          "PreviousTxnID": "EB53EF00CED7AA248BC4AE33BED96895F686D4831747B2784572985A9A49F660",
+          "PreviousTxnLgrSeq": 105138611
+        }
+      }
+    ],
+    "TransactionIndex": 22,
+    "TransactionResult": "tesSUCCESS"
+  },
+  "validated": true,
+  "date": 836271862,
+  "ledger_index": 105312883,
+  "inLedger": 105312883,
+  "status": "success"
+}

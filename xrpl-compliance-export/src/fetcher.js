@@ -6,6 +6,8 @@ import {
   decodeMptIssuanceObject,
   decodeMptTokenObject,
   decodePermissionedDomainObject,
+  decodeEscrowObject,
+  decodePayChannelObject,
 } from "./decoders.js";
 
 const COMPLIANCE_OBJECT_TYPES = [
@@ -15,16 +17,23 @@ const COMPLIANCE_OBJECT_TYPES = [
   "permissioned_domain",
 ];
 
+const LOCKED_BALANCE_OBJECT_TYPES = [
+  "escrow",
+  "payment_channel",
+];
+
 /**
  * Fetch and decode all Credential, MPTokenIssuance, MPToken, and PermissionedDomain objects
  * owned by or associated with one or more XRPL accounts.
  * Uses server-side account_objects type filters so huge issuers (with 10k+ trustlines) query cleanly & fast.
+ * When includeLockedBalances is true, also lists open Escrow and PayChannel objects.
  */
 export async function fetchComplianceExport({
   accounts,
   network = "testnet",
   endpoints,
   client,
+  includeLockedBalances = false,
 }) {
   const accountList = Array.isArray(accounts) ? accounts : [accounts];
   const rpc = client || new XrplRpcClient({ network, endpoints });
@@ -34,11 +43,17 @@ export async function fetchComplianceExport({
   const mptIssuances = [];
   const mptTokens = [];
   const permissionedDomains = [];
+  const escrows = [];
+  const payChannels = [];
   const seenIds = new Set();
 
   let ledgerIndex = null;
   let ledgerHash = null;
   const accountSummaries = [];
+
+  const types = includeLockedBalances
+    ? [...COMPLIANCE_OBJECT_TYPES, ...LOCKED_BALANCE_OBJECT_TYPES]
+    : COMPLIANCE_OBJECT_TYPES;
 
   for (const account of accountList) {
     const infoRes = await rpc
@@ -52,7 +67,7 @@ export async function fetchComplianceExport({
     }
 
     const typeResults = await Promise.all(
-      COMPLIANCE_OBJECT_TYPES.map((type) =>
+      types.map((type) =>
         rpc.getAllAccountObjects(account, { type, ledgerIndex: pinnedLedger })
       )
     );
@@ -85,6 +100,16 @@ export async function fetchComplianceExport({
             if (id) seenIds.add(id);
             permissionedDomains.push(decodePermissionedDomainObject(obj, res.ledger_index));
             break;
+          case "Escrow":
+            if (!includeLockedBalances) break;
+            if (id) seenIds.add(id);
+            escrows.push(decodeEscrowObject(obj, res.ledger_index));
+            break;
+          case "PayChannel":
+            if (!includeLockedBalances) break;
+            if (id) seenIds.add(id);
+            payChannels.push(decodePayChannelObject(obj, res.ledger_index));
+            break;
           default:
             break;
         }
@@ -99,6 +124,35 @@ export async function fetchComplianceExport({
     });
   }
 
+  const lockedBalances = includeLockedBalances
+    ? [
+        ...escrows.map((row) => ({
+          object_type: row.object_type,
+          ledger_object_id: row.ledger_object_id,
+          ledger_index: row.ledger_index,
+          account: row.account,
+          destination: row.destination,
+          currency: row.currency,
+          issuer: row.issuer,
+          locked_amount: row.locked_amount,
+          destination_tag: row.destination_tag,
+          source_tag: row.source_tag,
+        })),
+        ...payChannels.map((row) => ({
+          object_type: row.object_type,
+          ledger_object_id: row.ledger_object_id,
+          ledger_index: row.ledger_index,
+          account: row.account,
+          destination: row.destination,
+          currency: row.currency,
+          issuer: row.issuer,
+          locked_amount: row.locked_amount,
+          destination_tag: row.destination_tag,
+          source_tag: row.source_tag,
+        })),
+      ]
+    : [];
+
   return {
     metadata: {
       network,
@@ -107,6 +161,7 @@ export async function fetchComplianceExport({
       ledger_hash: ledgerHash,
       queried_at_utc: formatUtc(queriedAt),
       queried_at_et: formatEt(queriedAt),
+      include_locked_balances: Boolean(includeLockedBalances),
       account_summaries: accountSummaries,
     },
     counts: {
@@ -114,11 +169,18 @@ export async function fetchComplianceExport({
       mpt_issuances: mptIssuances.length,
       mpt_tokens: mptTokens.length,
       permissioned_domains: permissionedDomains.length,
-      total: credentials.length + mptIssuances.length + mptTokens.length + permissionedDomains.length,
+      escrows: escrows.length,
+      pay_channels: payChannels.length,
+      locked_balances: lockedBalances.length,
+      total: credentials.length + mptIssuances.length + mptTokens.length + permissionedDomains.length
+        + (includeLockedBalances ? lockedBalances.length : 0),
     },
     credentials,
     mpt_issuances: mptIssuances,
     mpt_tokens: mptTokens,
     permissioned_domains: permissionedDomains,
+    escrows,
+    pay_channels: payChannels,
+    locked_balances: lockedBalances,
   };
 }

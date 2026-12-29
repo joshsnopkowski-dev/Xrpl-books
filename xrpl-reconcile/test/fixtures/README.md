@@ -1,0 +1,20 @@
+# xrpl-reconcile offline fixtures
+
+Fetched once from public XRPL Mainnet JSON-RPC (`tx` with `binary: false`) and saved so tests run offline.
+
+| File | Hash / source | Notes |
+|---|---|---|
+| `checkcash.v1.json` | `057021B8E9C2C8FE07FCB501B2C350CFE0CC38E0F8A46101DB011DAB3CB98E63` | Day 8 RLUSD CheckCash |
+| `checkcash.v2.json` | same hash, `api_version: 2` | `tx_json` shape |
+| `checkcash.ledger_expanded.json` | ledger 109317680 expanded row | `metaData` shape |
+| `checkcash.account_tx.json` | account_tx for the casher | `meta` + `tx` shape |
+| `escrow_finish.v1.json` / `.v2.json` | `13F86D09B858AFAE0B9B62B1ACEF40E6DFCE4541C2FCA4757F3C9B5E711B3D8A` | Day 7 EscrowFinish |
+| `escrow_create_day7.v1.json` | `3CD19FC1C33E30507094A4CB7BEF348EE439FE7E704232AA1AFE863F9743774E` | Day 7 create, not income |
+| `escrow_create_day8.v1.json` | `909F65D4FB54F97BF2828A013E02955577B68AB4F56DBA9849BE18D90B5F8B55` | Day 8 create, not income |
+| `escrow_cancel.v1.json` | `A7F919386B2ED096440D6C4E0425EF63FC264453B0A70A86D7F9739037ABF301` | Live Mainnet cancel (Days 7-8 found no cancel hash) |
+| `escrow_cancel_iou.v1.json` | `497E699ABCAFAD9F0B2C86AD16B1976AD85E16F04F05C85626EF09755EFEBECF` | Token escrow cancel with DestinationTag |
+| `escrow_create_token.v1.json` | `DF26E57DD7131B4278B5B0CA0241AB796E5942107B552D0287BEA2BDBBF2EBB4` | Token EscrowCreate, not income |
+| `paychan_claim_1xrp.v1.json` | `6DBAAA0621C9D464AF6FB7E9A7C12BBE45A5A8D8274FD037B69C42CA33B8267B` | Live claim; receipt is Balance increment |
+| `paychan_claim_close.v1.json` | `E271B1200BB3796D5F96685A4231073AFB8E773BF31A7D06432F691BFD3D0AE6` | Close-only claim, not a receipt |
+| `batch_inner_payment.v1.json` / `.v2.json` | `1202E73C82D97DF620ECE596EE551B765D72CF79E13D5DCFFD6F7753FCB165DE` | Day 8 inner Batch Payment |
+| `payment_day8.v1.json` | `035A27AB14A31FDCDE1EEF289A8C139CCEECBD827C7FC4AC4ABCF21B939C0211` | Day 8 Payment |
