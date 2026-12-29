@@ -18,3 +18,8 @@ Fetched once from public XRPL Mainnet JSON-RPC (`tx` with `binary: false`) and s
 | `paychan_claim_close.v1.json` | `E271B1200BB3796D5F96685A4231073AFB8E773BF31A7D06432F691BFD3D0AE6` | Close-only claim, not a receipt |
 | `batch_inner_payment.v1.json` / `.v2.json` | `1202E73C82D97DF620ECE596EE551B765D72CF79E13D5DCFFD6F7753FCB165DE` | Day 8 inner Batch Payment |
 | `payment_day8.v1.json` | `035A27AB14A31FDCDE1EEF289A8C139CCEECBD827C7FC4AC4ABCF21B939C0211` | Day 8 Payment |
+| `clawback_usdc.v1.json` | `4908DAE654876863B214D8E1A21BA7661EA20222497920A367F22F5060EB140E` | Live Mainnet USDC Clawback |
+| `clawback_mpt.v1.json` | `1B01DD68DCF5481DA81930657F2A6F1B06DA48F9AED41BADF99A663E8ECE54BD` | Live Mainnet MPT Clawback |
+| `rlusd_issuer_account_info.json` | RLUSD issuer `rMxCKbEDwqr76QuheSUMdEGf4B9xJ8m5De` | Live Mainnet clawback-enabled issuer flags |
+| `rlusd_frozen_holder_lines.json` | holder `rnXyVQzgxZe7TR1EPzTkGj2jxH4LMJYh66` | Live Mainnet RLUSD freeze_peer and deep_freeze_peer |
+| `ammclawback.synthetic.json` | SYNTHETIC | No live AMMClawback found; shape from xrpl.org AMMClawback docs |

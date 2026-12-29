@@ -108,6 +108,32 @@ export class XrplRpcClient {
     return transactions;
   }
 
+  async getAllAccountLines(account, { ledgerIndex = "validated", limit = 200, maxPages = 100, peer } = {}) {
+    const lines = [];
+    let marker = undefined;
+    let ledger_index = null;
+    let ledger_hash = null;
+    let pages = 0;
+    do {
+      const params = {
+        account,
+        ledger_index: ledgerIndex,
+        limit,
+      };
+      if (peer) params.peer = peer;
+      if (marker !== undefined) params.marker = marker;
+      const res = await this.request("account_lines", params);
+      if (ledger_index === null) {
+        ledger_index = res.ledger_index ?? null;
+        ledger_hash = res.ledger_hash ?? null;
+      }
+      if (Array.isArray(res.lines)) lines.push(...res.lines);
+      marker = res.marker;
+      pages++;
+    } while (marker !== undefined && pages < maxPages);
+    return { lines, ledger_index, ledger_hash };
+  }
+
   async getAllAccountObjects(account, { type, ledgerIndex = "validated", limit = 200, maxPages = 100 } = {}) {
     const objects = [];
     let marker = undefined;

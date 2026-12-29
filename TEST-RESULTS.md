@@ -2,7 +2,7 @@
 
 **Suite run:** Tuesday, Dec 29, 2026 (UTC)
 **Command:** `npm test` on Node v22.24.0
-**Result:** 43 tests, 42 passed, 0 failed, 1 skipped
+**Result:** 54 tests, 53 passed, 0 failed, 1 skipped
 **Skip reason:** the PDF/UA end-to-end case is skipped when the local veraPDF binary is not installed
 **Cost:** $0.00 (public read-only Mainnet/Testnet RPC; no paid services)
 **Publishing / External Accounts:** None
@@ -16,16 +16,20 @@ The Dec 21, 2026 Testnet sample files remain the historical sample outputs. They
 | Suite / Module | Tests Run | Passed | Failed | Skipped | Notes |
 |---|---:|---:|---:|---:|---|
 | `shared/` (RPC, time, hex, currency, CSV) | 4 | **4** | 0 | 0 | Unit tests |
-| Module 1: `xrpl-reconcile` | 29 | **29** | 0 | 0 | Unit + live Testnet export + offline Mainnet fixtures |
+| Module 1: `xrpl-reconcile` | 37 | **37** | 0 | 0 | Unit + live Testnet export + offline Mainnet fixtures, including clawback and freeze |
 | Module 2: `pdfua-x402-api` | 2 | **1** | 0 | 1 | Payment-only source check passed; E2E skipped without veraPDF |
-| Module 3: `xrpl-compliance-export` | 8 | **8** | 0 | 0 | Unit + live Testnet/Mainnet + locked-balance fixtures |
-| **Total** | **43** | **42** | **0** | **1** | **42 passed, 1 skipped** |
+| Module 3: `xrpl-compliance-export` | 11 | **11** | 0 | 0 | Unit + live Testnet/Mainnet + locked-balance and freeze/clawback holdings fixtures |
+| **Total** | **54** | **53** | **0** | **1** | **53 passed, 1 skipped** |
 
 ---
 
 ## Module 1 — `xrpl-reconcile`
 
-Receipt export now covers successful `Payment`, `CheckCash`, `EscrowFinish`, `EscrowCancel` (refund to the original sender), and `PaymentChannelClaim` rows whose channel `Balance` increased. `EscrowCreate` is not exported as income. Close-only or renew-only channel claims are not receipts.
+Receipt export covers successful `Payment`, `CheckCash`, `EscrowFinish`, `EscrowCancel` (refund to the original sender), and `PaymentChannelClaim` rows whose channel `Balance` increased. `EscrowCreate` is not exported as income. Close-only or renew-only channel claims are not receipts.
+
+`Clawback` and `AMMClawback` rows are exported as negative adjustments with `receipt_type` `clawback`. A clawback netted against a matched invoice changes the status to `clawed_back` and keeps the original payment hash for the audit trail.
+
+At export time, issued-token rows are annotated with `frozen`, `freeze_type`, and `clawback_enabled`. The reconcile bundle also writes `freeze-warnings.json`.
 
 Exports include `receipt_type` and `parent_batch_id` (`meta.ParentBatchID`). Inputs may use `meta`, expanded-ledger `metaData`, or API v2 `tx_json`.
 
@@ -40,6 +44,18 @@ Mainnet RLUSD invoice matching still requires issuer `rMxCKbEDwqr76QuheSUMdEGf4B
 - Payment `035A27AB14A31FDCDE1EEF289A8C139CCEECBD827C7FC4AC4ABCF21B939C0211`: delivered `203870000` drops
 
 Days 7–8 did not record an EscrowCancel or PaymentChannelClaim hash. Those paths use later live Mainnet hashes saved as fixtures: EscrowCancel `A7F919386B2ED096440D6C4E0425EF63FC264453B0A70A86D7F9739037ABF301`, PaymentChannelClaim `6DBAAA0621C9D464AF6FB7E9A7C12BBE45A5A8D8274FD037B69C42CA33B8267B`, close-only claim `E271B1200BB3796D5F96685A4231073AFB8E773BF31A7D06432F691BFD3D0AE6`.
+
+### Freeze and clawback fixtures verified on live Mainnet JSON
+
+- USDC Clawback `4908DAE654876863B214D8E1A21BA7661EA20222497920A367F22F5060EB140E`: holder `raRUXZwixMyUF6a5j9m7CS5jk3NBVpZwDM` lost 10 USDC; RippleState balance moved from 21 to 11
+- MPT Clawback `1B01DD68DCF5481DA81930657F2A6F1B06DA48F9AED41BADF99A663E8ECE54BD`: holder `rDvuE3MJoh7FtiWvF3qTYCgFQmtXkiuVE2`, issuance `064E27366D15D1F5614B4D4E3183F835BCD62E7F6FD9FFD8`
+- RLUSD issuer `rMxCKbEDwqr76QuheSUMdEGf4B9xJ8m5De`: `account_info` Flags include `lsfAllowTrustLineClawback`; `globalFreeze` is false
+- RLUSD holder `rnXyVQzgxZe7TR1EPzTkGj2jxH4LMJYh66`: live `account_lines` shows `freeze_peer` and `deep_freeze_peer`; RippleState Flags `76677120` include `lsfHighFreeze` and `lsfHighDeepFreeze`
+- MPT issuance Flags `126` include `lsfMPTCanClawback`; the live holder MPToken is not locked
+
+### Synthetic fixture
+
+- `ammclawback.synthetic.json` is labeled SYNTHETIC. No live Mainnet `AMMClawback` transaction was found in the issuer histories and recent ledgers scanned on Dec 29, 2026. The shape follows https://xrpl.org/docs/references/protocol/transactions/types/ammclawback.
 
 ### Historical Dec 21, 2026 Testnet sample
 
@@ -64,7 +80,7 @@ Historical Dec 21, 2026 Testnet proof remains in `pdfua-x402-api/sample-output/`
 
 ## Module 3 — `xrpl-compliance-export`
 
-Default export still covers Credential, MPTokenIssuance, MPToken, and PermissionedDomain. `--locked-balances` adds open Escrow and PayChannel objects. Token and MPT escrow amounts are recorded from the escrow `Amount`, and `LockedAmount` is exported when the object carries that field. MPTokenIssuance and MPToken CSV rows also include `locked_amount` when present.
+Default export still covers Credential, MPTokenIssuance, MPToken, and PermissionedDomain. Holdings now include trust-line and MPT freeze flags plus issuer clawback capability. `--locked-balances` adds open Escrow and PayChannel objects. Token and MPT escrow amounts are recorded from the escrow `Amount`, and `LockedAmount` is exported when the object carries that field. MPTokenIssuance and MPToken CSV rows also include `locked_amount` when present.
 
 Live Testnet objects from the Dec 21 sample are unchanged: issuer `rhcS3u4iwzTTKTkKb6ahDFyJeNPRiXyCWt`, holder `rwC4R5XhGmb22NXfBWbyNEGUVkAjy7Q7Ax`.
 
@@ -74,3 +90,4 @@ Live Testnet objects from the Dec 21 sample are unchanged: issuer `rhcS3u4iwzTTK
 
 - Dec 21, 2026: original 11-test Testnet verification write-up. That count is stale.
 - Dec 24, 2026: issuer-matching work reported 23 passed and 1 skipped.
+- Dec 29, 2026 earlier run: multi-receipt and locked-balance work reported 42 passed and 1 skipped of 43.

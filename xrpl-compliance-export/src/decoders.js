@@ -1,7 +1,18 @@
 // MIT License — Module 3: Decoders for Credential, MPTokenIssuance, MPToken, and PermissionedDomain ledger objects
 
 import xrpl from "xrpl";
-import { decodeHexUtf8, formatUtc, formatEt, parseAmount, dropsToXrpString } from "../../shared/index.js";
+import {
+  decodeHexUtf8,
+  formatUtc,
+  formatEt,
+  parseAmount,
+  dropsToXrpString,
+  decodeCurrencyCode,
+  issuerCapabilities,
+  trustLineFreezeState,
+  rippleStateFreezeState,
+  mptFreezeState,
+} from "../../shared/index.js";
 
 export const CREDENTIAL_FLAGS = {
   lsfAccepted: 0x00010000,
@@ -84,11 +95,15 @@ export function decodeMptIssuanceObject(obj, ledgerIndex) {
     metadata_hex: meta.hex,
     flags_raw: Number(obj.Flags || 0),
     flags_decoded: flags.join("|"),
+    frozen: flags.includes("lsfMPTLocked"),
+    freeze_type: flags.includes("lsfMPTLocked") ? "lsfMPTLocked" : "",
+    clawback_enabled: flags.includes("lsfMPTCanClawback"),
   };
 }
 
-export function decodeMptTokenObject(obj, ledgerIndex) {
+export function decodeMptTokenObject(obj, ledgerIndex, issuanceObj = {}) {
   const flags = decodeBitFlags(obj.Flags, MPT_TOKEN_FLAGS);
+  const freeze = mptFreezeState(obj, issuanceObj);
   return {
     object_type: "MPToken",
     ledger_object_id: obj.index || "",
@@ -99,10 +114,54 @@ export function decodeMptTokenObject(obj, ledgerIndex) {
     locked_amount: obj.LockedAmount !== undefined ? String(obj.LockedAmount) : "",
     locked: flags.includes("lsfMPTLocked"),
     authorized: flags.includes("lsfMPTAuthorized"),
+    frozen: freeze.frozen,
+    freeze_type: freeze.freeze_type,
+    clawback_enabled: freeze.clawback_enabled,
     flags_raw: Number(obj.Flags || 0),
     flags_decoded: flags.join("|"),
   };
 }
+
+export function decodeTrustLineHolding(line, holder, ledgerIndex, issuerCaps = {}) {
+  const freeze = trustLineFreezeState(line, issuerCaps);
+  return {
+    object_type: "TrustLine",
+    ledger_object_id: "",
+    ledger_index: ledgerIndex ?? "",
+    account: holder,
+    issuer: line.account || "",
+    currency: decodeCurrencyCode(line.currency || ""),
+    currency_raw: line.currency || "",
+    balance: String(line.balance ?? "0"),
+    frozen: freeze.frozen,
+    freeze_type: freeze.freeze_type,
+    clawback_enabled: freeze.clawback_enabled,
+    global_freeze: Boolean(issuerCaps.global_freeze),
+  };
+}
+
+export function decodeRippleStateHolding(obj, holder, ledgerIndex, issuerCaps = {}) {
+  const freeze = rippleStateFreezeState(obj, holder, issuerCaps);
+  const low = obj.LowLimit?.issuer || "";
+  const high = obj.HighLimit?.issuer || "";
+  const issuer = holder === low ? high : low;
+  return {
+    object_type: "RippleState",
+    ledger_object_id: obj.index || "",
+    ledger_index: ledgerIndex ?? "",
+    account: holder,
+    issuer,
+    currency: decodeCurrencyCode(obj.Balance?.currency || obj.LowLimit?.currency || ""),
+    currency_raw: obj.Balance?.currency || "",
+    balance: String(obj.Balance?.value ?? "0"),
+    frozen: freeze.frozen,
+    freeze_type: freeze.freeze_type,
+    clawback_enabled: freeze.clawback_enabled,
+    flags_raw: freeze.flags_raw,
+  };
+}
+
+export { issuerCapabilities };
 
 export function decodePermissionedDomainObject(obj, ledgerIndex) {
   const acceptedList = Array.isArray(obj.AcceptedCredentials) ? obj.AcceptedCredentials : [];

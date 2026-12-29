@@ -202,9 +202,9 @@
             <div><dt>Testnet payments in the Dec 21 sample</dt><dd>24</dd></div>
             <div><dt>Invoices in that sample</dt><dd>20</dd></div>
             <div><dt>Compliance object types in the default export</dt><dd>4 of 4</dd></div>
-            <div><dt>Automated tests</dt><dd>42 passed, 1 skipped of 43</dd></div>
+            <div><dt>Automated tests</dt><dd>53 passed, 1 skipped of 54</dd></div>
           </dl>
-          <p class="fineprint">Sample payment and invoice counts are from the Dec 21, 2026 XRPL Testnet run. The automated-test count is from the Dec 29, 2026 <code>npm test</code> run recorded in TEST-RESULTS.md: 42 passed, 0 failed, 1 skipped because local veraPDF is not installed.</p>
+          <p class="fineprint">Sample payment and invoice counts are from the Dec 21, 2026 XRPL Testnet run. The automated-test count is from the Dec 29, 2026 <code>npm test</code> run recorded in TEST-RESULTS.md: 53 passed, 0 failed, 1 skipped because local veraPDF is not installed.</p>
         </aside>
       </div>
     </section>
@@ -219,10 +219,10 @@
             <p class="card-sub">RLUSD &amp; XRP Business Reconciliation Kit</p>
             <ul>
               <li>Pulls full <code>account_tx</code> history from public XRPL nodes (mainnet read-only or testnet), with pagination and optional date range.</li>
-              <li>Exports incoming and outgoing XRP and IOU/RLUSD receipts with DestinationTag, SourceTag, InvoiceID, and Memos decoded as UTF-8 plus raw hex. Receipt types include Payment, CheckCash, EscrowFinish, EscrowCancel refunds, and PaymentChannelClaim balance increases.</li>
-              <li>Uses <code>meta.delivered_amount</code> for Payment and CheckCash. EscrowFinish uses the deleted Escrow Amount. Channel claims use the increase in channel Balance. EscrowCreate is not income.</li>
-              <li>Adds <code>receipt_type</code> and <code>parent_batch_id</code> columns. On Mainnet, RLUSD matching still requires issuer <code>rMxCKbEDwqr76QuheSUMdEGf4B9xJ8m5De</code>.</li>
-              <li>Matches incoming receipts to an invoice CSV by DestinationTag or InvoiceID and flags <span class="badge badge-exact_match">exact_match</span>, <span class="badge badge-underpaid">underpaid</span>, <span class="badge badge-overpaid">overpaid</span>, <span class="badge badge-missing">missing</span> and <span class="badge badge-unmatched_payment">unmatched_payment</span>, with deltas.</li>
+              <li>Exports incoming and outgoing XRP and IOU/RLUSD receipts with DestinationTag, SourceTag, InvoiceID, and Memos decoded as UTF-8 plus raw hex. Receipt types include Payment, CheckCash, EscrowFinish, EscrowCancel refunds, PaymentChannelClaim balance increases, and Clawback adjustments.</li>
+              <li>Uses <code>meta.delivered_amount</code> for Payment and CheckCash. EscrowFinish uses the deleted Escrow Amount. Channel claims use the increase in channel Balance. EscrowCreate is not income. Clawback rows are negative adjustments.</li>
+              <li>Adds <code>receipt_type</code>, <code>parent_batch_id</code>, <code>frozen</code>, <code>freeze_type</code> and <code>clawback_enabled</code> columns. On Mainnet, RLUSD matching still requires issuer <code>rMxCKbEDwqr76QuheSUMdEGf4B9xJ8m5De</code>.</li>
+              <li>Matches incoming receipts to an invoice CSV by DestinationTag or InvoiceID and flags <span class="badge badge-exact_match">exact_match</span>, <span class="badge badge-underpaid">underpaid</span>, <span class="badge badge-overpaid">overpaid</span>, <span class="badge badge-missing">missing</span>, <span class="badge badge-clawed_back">clawed_back</span> and <span class="badge badge-unmatched_payment">unmatched_payment</span>, with deltas. A clawed-back payment stays in the audit trail.</li>
               <li>Outputs accountant-ready CSVs (formula-injection protected) plus a proof-of-payment Markdown and JSON summary linking each row to its tx hash and ledger.</li>
             </ul>
             <p class="card-link"><a href="https://github.com/joshsnopkowski-dev/Xrpl-books" target="_blank" rel="noopener noreferrer">Get xrpl-reconcile on GitHub<span class="sr-only"> (opens in a new tab)</span></a></p>
@@ -234,8 +234,9 @@
             <ul>
               <li><strong>Credential</strong>: subject, issuer, decoded CredentialType (UTF-8 + hex), accepted flag, expiration in UTC and ET, decoded URI.</li>
               <li><strong>MPTokenIssuance</strong>: issuance ID, scale, max and outstanding amounts, transfer fee, decoded flags and metadata.</li>
-              <li><strong>MPToken</strong>: holder, issuance ID, balance, locked and authorized flags, and <code>LockedAmount</code> when present.</li>
+              <li><strong>MPToken</strong>: holder, issuance ID, balance, locked and authorized flags, <code>LockedAmount</code> when present, and clawback capability.</li>
               <li><strong>PermissionedDomain</strong>: domain ID, owner, and accepted credentials with decoded types.</li>
+              <li><strong>Holdings</strong>: trust-line and MPT balances with freeze, deep-freeze, MPT lock, and issuer clawback-capability flags.</li>
               <li>Optional <code>--locked-balances</code>: open Escrow and PayChannel objects, including token or MPT escrow amounts.</li>
               <li>Writes auditor-ready CSV per object type plus a JSON report with network, ledger index, ledger hash and query time.</li>
             </ul>

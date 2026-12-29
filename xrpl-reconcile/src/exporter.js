@@ -9,6 +9,9 @@ import {
   dropsToXrpString,
   extractDeliveredAmount,
   parseAmount,
+  issuerCapabilities,
+  trustLineFreezeState,
+  mptFreezeState,
 } from "../../shared/index.js";
 
 export const TRANSACTION_COLUMNS = [
@@ -29,6 +32,9 @@ export const TRANSACTION_COLUMNS = [
   "source_tag",
   "invoice_id",
   "parent_batch_id",
+  "frozen",
+  "freeze_type",
+  "clawback_enabled",
   "memo_utf8",
   "memo_hex",
 ];
@@ -47,6 +53,8 @@ const RECEIPT_TYPES = new Set([
   "EscrowFinish",
   "EscrowCancel",
   "PaymentChannelClaim",
+  "Clawback",
+  "AMMClawback",
 ]);
 
 /**
@@ -168,9 +176,220 @@ function baseRow({
     source_tag: sourceTag,
     invoice_id: invoiceId,
     parent_batch_id: meta.ParentBatchID ? String(meta.ParentBatchID).toUpperCase() : "",
+    frozen: "",
+    freeze_type: "",
+    clawback_enabled: "",
     memo_utf8: memos.memo_utf8,
     memo_hex: memos.memo_hex,
   };
+}
+
+function clawbackHolder(tx) {
+  if (tx.TransactionType === "Clawback") {
+    if (tx.Holder) return tx.Holder;
+    if (tx.Amount && typeof tx.Amount === "object" && tx.Amount.issuer && !tx.Amount.mpt_issuance_id) {
+      // Trust-line Clawback stores the holder in Amount.issuer.
+      return tx.Amount.issuer;
+    }
+  }
+  if (tx.TransactionType === "AMMClawback") return tx.Holder || "";
+  return "";
+}
+
+function clawbackAmountRaw(tx, meta, holder) {
+  const nodes = Array.isArray(meta?.AffectedNodes) ? meta.AffectedNodes : [];
+  if (tx.Amount?.mpt_issuance_id || tx.Asset?.mpt_issuance_id) {
+    for (const wrapper of nodes) {
+      const node = wrapper.ModifiedNode || wrapper.DeletedNode;
+      if (node?.LedgerEntryType !== "MPToken") continue;
+      const fields = node.FinalFields || {};
+      const prev = node.PreviousFields || {};
+      if (fields.Account && fields.Account !== holder) continue;
+      if (prev.MPTAmount !== undefined && fields.MPTAmount !== undefined) {
+        const delta = BigInt(String(prev.MPTAmount)) - BigInt(String(fields.MPTAmount));
+        if (delta > 0n) return { mpt_issuance_id: tx.Amount?.mpt_issuance_id || tx.Asset?.mpt_issuance_id, value: delta.toString() };
+      }
+    }
+  } else {
+    for (const wrapper of nodes) {
+      const node = wrapper.ModifiedNode || wrapper.DeletedNode;
+      if (node?.LedgerEntryType !== "RippleState") continue;
+      const fields = node.FinalFields || {};
+      const prev = node.PreviousFields || {};
+      if (!prev.Balance || fields.Balance === undefined) continue;
+      const before = Number(prev.Balance.value);
+      const after = Number(fields.Balance.value);
+      const delta = Math.abs(before - after);
+      if (delta > 0) {
+        return {
+          currency: tx.Amount?.currency || tx.Asset?.currency,
+          issuer: tx.Account,
+          value: String(delta),
+        };
+      }
+    }
+  }
+  if (tx.Amount) {
+    if (tx.Amount.mpt_issuance_id) return tx.Amount;
+    return { ...tx.Amount, issuer: tx.Account };
+  }
+  if (tx.Asset) {
+    return { currency: tx.Asset.currency, issuer: tx.Account, mpt_issuance_id: tx.Asset.mpt_issuance_id, value: "0" };
+  }
+  return null;
+}
+
+function normalizeClawbackReceipt(tx, meta, targetAccount, common) {
+  const issuer = tx.Account || "";
+  const holder = clawbackHolder(tx);
+  if (targetAccount !== holder && targetAccount !== issuer) return null;
+  const failed = meta.TransactionResult && meta.TransactionResult !== "tesSUCCESS";
+  const raw = clawbackAmountRaw(tx, meta, holder);
+  const parsed = parseAmount(raw);
+  // Holder rows are negative adjustments; issuer rows keep the recovered amount.
+  const signedValue = targetAccount === holder && parsed.value && parsed.value !== "0"
+    ? (String(parsed.value).startsWith("-") ? String(parsed.value) : "-" + parsed.value)
+    : parsed.value;
+  const delivered = deliveredFromParsed({ ...parsed, issuer, value: signedValue }, { failed });
+  const direction = targetAccount === holder ? "outgoing" : targetAccount === issuer ? "incoming" : "other";
+  const counterparty = targetAccount === holder ? issuer : holder;
+  return baseRow({
+    ...common,
+    targetAccount,
+    direction,
+    counterparty,
+    receiptType: "clawback",
+    delivered,
+    tx,
+    meta,
+    destinationTag: "",
+    sourceTag: "",
+    invoiceId: "",
+  });
+}
+
+async function loadIssuerCaps(rpc, issuer, cache) {
+  if (!issuer) return {};
+  if (cache.has(issuer)) return cache.get(issuer);
+  try {
+    const info = await rpc.request("account_info", { account: issuer, ledger_index: "validated" });
+    const caps = issuerCapabilities(info);
+    cache.set(issuer, caps);
+    return caps;
+  } catch {
+    const caps = { issuer, global_freeze: false, clawback_enabled: false };
+    cache.set(issuer, caps);
+    return caps;
+  }
+}
+
+export async function annotateFreezeState({ account, rows, client, network = "testnet", endpoints }) {
+  const rpc = client || new XrplRpcClient({ network, endpoints });
+  const warnings = [];
+  const issuerCache = new Map();
+  let lines = [];
+  let mptokens = [];
+  try {
+    const issuers = [...new Set(rows.map((r) => r?.issuer).filter(Boolean))];
+    if (issuers.length > 0 && typeof rpc.getAllAccountLines === "function") {
+      for (const issuer of issuers) {
+        const lineRes = await rpc.getAllAccountLines(account, { ledgerIndex: "validated", peer: issuer, maxPages: 5 });
+        lines.push(...(lineRes.lines || []));
+      }
+    } else if (typeof rpc.getAllAccountLines === "function") {
+      const lineRes = await rpc.getAllAccountLines(account, { ledgerIndex: "validated", maxPages: 5 });
+      lines = lineRes.lines || [];
+    }
+  } catch (err) {
+    warnings.push({ kind: "freeze_lookup_failed", detail: String(err.message || err) });
+  }
+  try {
+    const mptRes = await rpc.getAllAccountObjects(account, { type: "mptoken", ledgerIndex: "validated" });
+    mptokens = mptRes.account_objects || [];
+  } catch (err) {
+    warnings.push({ kind: "mpt_lookup_failed", detail: String(err.message || err) });
+  }
+
+  const lineByKey = new Map();
+  for (const line of lines) {
+    const caps = await loadIssuerCaps(rpc, line.account, issuerCache);
+    const state = trustLineFreezeState(line, caps);
+    const key = String(line.currency || "") + ":" + String(line.account || "");
+    lineByKey.set(key, { line, state, caps });
+    if (state.frozen) {
+      warnings.push({
+        kind: "frozen_trust_line",
+        currency: line.currency,
+        issuer: line.account,
+        freeze_type: state.freeze_type,
+        clawback_enabled: state.clawback_enabled,
+        balance: line.balance,
+      });
+    } else if (state.clawback_enabled) {
+      warnings.push({
+        kind: "clawback_enabled",
+        currency: line.currency,
+        issuer: line.account,
+        clawback_enabled: true,
+      });
+    }
+  }
+
+  const mptById = new Map();
+  for (const token of mptokens) {
+    const issuanceId = token.MPTokenIssuanceID || "";
+    let issuance = {};
+    if (issuanceId) {
+      try {
+        const entry = await rpc.request("ledger_entry", { mpt_issuance: issuanceId, ledger_index: "validated" });
+        issuance = entry.node || {};
+      } catch {
+        issuance = {};
+      }
+    }
+    const state = mptFreezeState(token, issuance);
+    mptById.set(issuanceId, { token, issuance, state });
+    if (state.frozen || state.clawback_enabled) {
+      warnings.push({
+        kind: state.frozen ? "mpt_locked" : "mpt_clawback_enabled",
+        mpt_issuance_id: issuanceId,
+        freeze_type: state.freeze_type,
+        clawback_enabled: state.clawback_enabled,
+      });
+    }
+  }
+
+  for (const row of rows) {
+    if (!row || row.currency === "XRP" || !row.currency) continue;
+    if (String(row.currency).startsWith("MPT:")) {
+      const id = row.currency_raw || String(row.currency).slice(4);
+      const found = mptById.get(id);
+      if (found) {
+        row.frozen = found.state.frozen ? "true" : "false";
+        row.freeze_type = found.state.freeze_type;
+        row.clawback_enabled = found.state.clawback_enabled ? "true" : "false";
+      }
+      continue;
+    }
+    const issuer = row.issuer || "";
+    const decoded = row.currency_raw || row.currency;
+    const found = [...lineByKey.values()].find((item) => {
+      const lineCur = item.line.currency;
+      return item.line.account === issuer && (lineCur === decoded || lineCur === row.currency);
+    });
+    if (found) {
+      row.frozen = found.state.frozen ? "true" : "false";
+      row.freeze_type = found.state.freeze_type;
+      row.clawback_enabled = found.state.clawback_enabled ? "true" : "false";
+    } else if (issuer) {
+      const caps = await loadIssuerCaps(rpc, issuer, issuerCache);
+      row.frozen = caps.global_freeze ? "true" : "false";
+      row.freeze_type = caps.global_freeze ? "global_freeze" : "";
+      row.clawback_enabled = caps.clawback_enabled ? "true" : "false";
+    }
+  }
+
+  return { rows, freeze_warnings: warnings };
 }
 
 function normalizePaymentReceipt(tx, meta, targetAccount, common) {
@@ -333,6 +552,9 @@ export function normalizePaymentEntry(entry, targetAccount) {
       return normalizeEscrowReceipt(tx, meta, targetAccount, common, "EscrowCancel");
     case "PaymentChannelClaim":
       return normalizePaymentChannelClaimReceipt(tx, meta, targetAccount, common);
+    case "Clawback":
+    case "AMMClawback":
+      return normalizeClawbackReceipt(tx, meta, targetAccount, common);
     default:
       return null;
   }
@@ -346,6 +568,7 @@ export async function exportAccountPayments({
   to,
   includeFailed = true,
   client,
+  annotateFreeze = true,
 }) {
   const rpc = client || new XrplRpcClient({ network, endpoints });
   const rawTxs = await rpc.getAllAccountTx(account);
@@ -369,6 +592,11 @@ export async function exportAccountPayments({
     if (la !== lb) return la - lb;
     return a.tx_hash.localeCompare(b.tx_hash);
   });
+
+  if (annotateFreeze) {
+    const annotated = await annotateFreezeState({ account, rows: payments, client: rpc, network, endpoints });
+    payments.freeze_warnings = annotated.freeze_warnings;
+  }
 
   return payments;
 }

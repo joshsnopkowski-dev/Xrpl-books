@@ -155,8 +155,12 @@ export function reconcilePayments(payments, invoices, options = {}) {
     const receiptType = p.receipt_type || "Payment";
     // EscrowCancel is a refund to the original sender, not invoice income.
     if (receiptType === "EscrowCancel" || receiptType === "EscrowCreate") return false;
+    if (receiptType === "clawback") return false;
     return p.direction === "incoming" && p.tx_result === "tesSUCCESS" && !p.delivered_unavailable;
   });
+  const clawbacks = payments.filter(
+    (p) => p.receipt_type === "clawback" && p.tx_result === "tesSUCCESS" && p.direction === "outgoing"
+  );
 
   for (const p of incomingPayments) {
     const pCurr = normalizeCurrency(p.currency);
@@ -217,6 +221,7 @@ export function reconcilePayments(payments, invoices, options = {}) {
     missing: 0,
     unmatched_payment: 0,
     issuer_mismatch: 0,
+    clawed_back: 0,
   };
 
   let issuerMismatchPaymentTotal = 0;
@@ -225,10 +230,29 @@ export function reconcilePayments(payments, invoices, options = {}) {
     const pCount = inv.matched_payments.length;
     const mismatchCount = inv.issuer_mismatch_payments.length;
     issuerMismatchPaymentTotal += mismatchCount;
-    const receivedScaled = inv.matched_payments.reduce(
+    const grossScaled = inv.matched_payments.reduce(
       (acc, p) => acc + decimalToScaled(p.delivered_amount),
       0n
     );
+    const minLedger = inv.matched_payments.reduce((min, p) => {
+      const n = Number(p.ledger_index || 0);
+      return min === null || n < min ? n : min;
+    }, null);
+    const matchedClawbacks = [];
+    if (pCount > 0) {
+      for (const c of clawbacks) {
+        if (normalizeCurrency(c.currency) !== inv.currency) continue;
+        const cIssuer = normalizeIssuer(c.issuer);
+        if (inv.expected_issuer && cIssuer && cIssuer !== inv.expected_issuer) continue;
+        if (minLedger !== null && Number(c.ledger_index || 0) < minLedger) continue;
+        matchedClawbacks.push(c);
+      }
+    }
+    const clawbackScaled = matchedClawbacks.reduce(
+      (acc, c) => acc + decimalToScaled(String(c.delivered_amount || "0").replace(/^-/, "")),
+      0n
+    );
+    const receivedScaled = grossScaled - clawbackScaled;
     const deltaScaled = receivedScaled - inv.expected_scaled;
 
     let status;
@@ -242,6 +266,10 @@ export function reconcilePayments(payments, invoices, options = {}) {
     } else if (pCount === 0) {
       status = "missing";
       notes.push("no_matching_payment");
+    } else if (matchedClawbacks.length > 0) {
+      status = "clawed_back";
+      notes.push("clawback_netted (" + matchedClawbacks.length + ")");
+      notes.push("gross_received_" + scaledToDecimal(grossScaled) + "_" + inv.currency);
     } else if (deltaScaled === 0n) {
       status = "exact_match";
     } else if (deltaScaled < 0n) {
@@ -284,6 +312,9 @@ export function reconcilePayments(payments, invoices, options = {}) {
       ledger_indices: inv.matched_payments.map((p) => p.ledger_index).join("; "),
       notes: notes.join("; "),
       payments: inv.matched_payments,
+      clawbacks: matchedClawbacks,
+      clawback_amount: scaledToDecimal(clawbackScaled),
+      clawback_tx_hashes: matchedClawbacks.map((c) => c.tx_hash).join("; "),
       ...issuerFieldsForRow({
         expected_issuer: inv.expected_issuer,
         validPayments: inv.matched_payments,
@@ -317,6 +348,9 @@ export function reconcilePayments(payments, invoices, options = {}) {
       issuer_mismatch_amount: "0",
       issuer_mismatch_tx_hashes: "",
       issuer_mismatch_payments: [],
+      clawbacks: [],
+      clawback_amount: "0",
+      clawback_tx_hashes: "",
     });
   }
 
@@ -331,6 +365,8 @@ export function reconcilePayments(payments, invoices, options = {}) {
       unmatched_payments: unmatchedPayments.length,
       issuer_mismatch: counts.issuer_mismatch,
       issuer_mismatch_payments: issuerMismatchPaymentTotal,
+      clawed_back: counts.clawed_back,
+      clawbacks: clawbacks.length,
     },
   };
 }

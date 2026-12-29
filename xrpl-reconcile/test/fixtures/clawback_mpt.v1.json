@@ -1,0 +1,138 @@
+{
+  "Account": "rwA8orrVtNPuBykRvQdDJzRDQbe7CuxCiR",
+  "Amount": {
+    "mpt_issuance_id": "064E27366D15D1F5614B4D4E3183F835BCD62E7F6FD9FFD8",
+    "value": "19193857934990"
+  },
+  "Fee": "40",
+  "Holder": "rDvuE3MJoh7FtiWvF3qTYCgFQmtXkiuVE2",
+  "LastLedgerSequence": 109197674,
+  "Memos": [
+    {
+      "Memo": {
+        "MemoData": "4E415631357848312E303436304C495134343133353466622D633766632D346235612D613232302D343831353737313561306434"
+      }
+    }
+  ],
+  "Sequence": 0,
+  "Signers": [
+    {
+      "Signer": {
+        "Account": "rsMd8WehEogex3aHvSvNTQ1YvFCv7XKZHu",
+        "SigningPubKey": "ED16F8FE031D9FCE75BD592E6DF5C107A1928D416D62EC393BBB7AF43F0406BED5",
+        "TxnSignature": "28F1F769C506DDE227B0D013F9EA381FDECE817F85080063ACA0A4060824DD9A2B3834FEBB3C16A9C73FDE74C6A72042D2524059A4340053B985DE7298C4B000"
+      }
+    },
+    {
+      "Signer": {
+        "Account": "r4g5yj5Fbg9MiLrtreCcVi4TGXcLzUyzt2",
+        "SigningPubKey": "ED9AE15D8F8485A95AAED8B563633B19E713EEF8C908B651B3CE0714E6174D2007",
+        "TxnSignature": "D9769CE09A7B3FBD1414542D720BDB74A05D407DA955A17630DD0EF305D12A8BF51AAB433C1C4FE882975366F5304B6DD206D3E500639378D47296111E2D0801"
+      }
+    }
+  ],
+  "SigningPubKey": "",
+  "TicketSequence": 105785256,
+  "TransactionType": "Clawback",
+  "ctid": "C682395900150000",
+  "date": 851397150,
+  "hash": "1B01DD68DCF5481DA81930657F2A6F1B06DA48F9AED41BADF99A663E8ECE54BD",
+  "inLedger": 109197657,
+  "ledger_index": 109197657,
+  "meta": {
+    "AffectedNodes": [
+      {
+        "ModifiedNode": {
+          "FinalFields": {
+            "Account": "rDvuE3MJoh7FtiWvF3qTYCgFQmtXkiuVE2",
+            "Flags": 2,
+            "MPTAmount": "1926984096249539",
+            "MPTokenIssuanceID": "064E27366D15D1F5614B4D4E3183F835BCD62E7F6FD9FFD8",
+            "OwnerNode": "0"
+          },
+          "LedgerEntryType": "MPToken",
+          "LedgerIndex": "153BBFF47945AB094FC1B612452B0903858C878C1BEDFA912F23364335446676",
+          "PreviousFields": {
+            "MPTAmount": "1946177954184529"
+          },
+          "PreviousTxnID": "3BD8120DB8B70F480EB6E28624892A84180DC3669F21D4A628F610FA89525014",
+          "PreviousTxnLgrSeq": 108423671
+        }
+      },
+      {
+        "ModifiedNode": {
+          "FinalFields": {
+            "AssetScale": 7,
+            "Flags": 126,
+            "Issuer": "rwA8orrVtNPuBykRvQdDJzRDQbe7CuxCiR",
+            "MPTokenMetadata": "7B0A2020227422203A2022736742454E4A49222C0A2020226E22203A2022736742454E4A49222C0A2020226422203A2022736742454E4A4920726570726573656E7473206F6E65207368617265206F6620746865204672616E6B6C696E204F6E436861696E20552E532E20446F6C6C61722053686F72742D5465726D204D6F6E6579204D61726B65742046756E64222C0A202022616322203A202255532054726561737572696573222C0A202022696E22203A20224672616E6B6C696E2054656D706C65746F6E20496E766573746D656E7473222C0A202022757322203A205B207B0A20202020227422203A202277656273697465222C0A20202020226322203A202277656273697465222C0A2020202022746922203A20224D61696E222C0A20202020227522203A202268747470733A2F2F7777772E6672616E6B6C696E74656D706C65746F6E2E636F6D2F61626F75742D75732F6F75722D7465616D732F7370656369616C6973742D696E766573746D656E742D6D616E61676572732F6469676974616C2D6173736574732F6469676974616C2D6173736574732D746563686E6F6C6F6779220A20207D205D0A7D",
+            "OutstandingAmount": "1926984096249539",
+            "OwnerNode": "0",
+            "Sequence": 105785142
+          },
+          "LedgerEntryType": "MPTokenIssuance",
+          "LedgerIndex": "2DF6BA6366FB4137A75BA28D10D5B30226F9DFB54C5B43D4B5C6907FDDD99FE7",
+          "PreviousFields": {
+            "OutstandingAmount": "1946177954184529"
+          },
+          "PreviousTxnID": "3BD8120DB8B70F480EB6E28624892A84180DC3669F21D4A628F610FA89525014",
+          "PreviousTxnLgrSeq": 108423671
+        }
+      },
+      {
+        "DeletedNode": {
+          "FinalFields": {
+            "Account": "rwA8orrVtNPuBykRvQdDJzRDQbe7CuxCiR",
+            "Flags": 0,
+            "OwnerNode": "2",
+            "PreviousTxnID": "8622E2F6104619039BA47594B94D3F52E04B103702181FE5F7C72030A7769907",
+            "PreviousTxnLgrSeq": 107818479,
+            "TicketSequence": 105785256
+          },
+          "LedgerEntryType": "Ticket",
+          "LedgerIndex": "80985582CDA192F4D21720B1761B5612D90C4399EEF617AC352562FF0E0A5B69"
+        }
+      },
+      {
+        "ModifiedNode": {
+          "FinalFields": {
+            "Account": "rwA8orrVtNPuBykRvQdDJzRDQbe7CuxCiR",
+            "Balance": "38154774",
+            "Flags": 2147483648,
+            "OwnerCount": 33,
+            "Sequence": 105785289,
+            "TicketCount": 30
+          },
+          "LedgerEntryType": "AccountRoot",
+          "LedgerIndex": "9423771F1224B31AE8A9AECDF97F5BD7750E6676E53FD85E53EA839F0471F37D",
+          "PreviousFields": {
+            "Balance": "38154814",
+            "OwnerCount": 34,
+            "TicketCount": 31
+          },
+          "PreviousTxnID": "340AD054C9EB752B5405EEFCCDEEADE57A0953264F75C870612A0ECD4A10965C",
+          "PreviousTxnLgrSeq": 109197656
+        }
+      },
+      {
+        "ModifiedNode": {
+          "FinalFields": {
+            "Flags": 0,
+            "IndexNext": "3",
+            "IndexPrevious": "0",
+            "Owner": "rwA8orrVtNPuBykRvQdDJzRDQbe7CuxCiR",
+            "RootIndex": "16A729DEA951BB43F5E8419BA499926C7F2524FA9887BDDFE69FBEF37B576519"
+          },
+          "LedgerEntryType": "DirectoryNode",
+          "LedgerIndex": "AC48CB2551C61F95A37ACF1B3D72496196714334485947AEE95E66DCB5F62C5D",
+          "PreviousTxnID": "340AD054C9EB752B5405EEFCCDEEADE57A0953264F75C870612A0ECD4A10965C",
+          "PreviousTxnLgrSeq": 109197656
+        }
+      }
+    ],
+    "TransactionIndex": 21,
+    "TransactionResult": "tesSUCCESS"
+  },
+  "validated": true,
+  "status": "success"
+}

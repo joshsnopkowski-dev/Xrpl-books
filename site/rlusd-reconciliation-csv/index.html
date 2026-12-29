@@ -76,7 +76,7 @@
           "name": "Which CSV columns does xrpl-reconcile export for each payment?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "transactions.csv has these columns: tx_hash, ledger_index, timestamp_utc, timestamp_et, direction, account, counterparty, receipt_type, currency, issuer, delivered_amount, fee_xrp, tx_result, destination_tag, source_tag, invoice_id, parent_batch_id, memo_utf8 and memo_hex."
+            "text": "transactions.csv has these columns: tx_hash, ledger_index, timestamp_utc, timestamp_et, direction, account, counterparty, receipt_type, currency, issuer, delivered_amount, fee_xrp, tx_result, destination_tag, source_tag, invoice_id, parent_batch_id, frozen, freeze_type, clawback_enabled, memo_utf8 and memo_hex."
           }
         },
         {
@@ -138,10 +138,11 @@
       <ul>
         <li><code>tx_hash</code>, <code>ledger_index</code>, <code>timestamp_utc</code> and <code>timestamp_et</code></li>
         <li><code>direction</code> (incoming, outgoing or self), <code>account</code> and <code>counterparty</code></li>
-        <li><code>receipt_type</code> (Payment, CheckCash, EscrowFinish, EscrowCancel or PaymentChannelClaim)</li>
+        <li><code>receipt_type</code> (Payment, CheckCash, EscrowFinish, EscrowCancel, PaymentChannelClaim or clawback)</li>
         <li><code>currency</code> (for example XRP or RLUSD), <code>issuer</code>, and <code>delivered_amount</code></li>
         <li><code>fee_xrp</code> and <code>tx_result</code></li>
         <li><code>destination_tag</code>, <code>source_tag</code>, <code>invoice_id</code> and <code>parent_batch_id</code></li>
+        <li><code>frozen</code>, <code>freeze_type</code> and <code>clawback_enabled</code> for issued-token rows</li>
         <li><code>memo_utf8</code> (decoded memo text) and <code>memo_hex</code> (raw memo hex)</li>
       </ul>
       <p class="label-note"><strong>Real XRPL Testnet verification output from Dec 21, 2026.</strong> Invoice names and customers are synthetic test data.</p>
@@ -159,6 +160,7 @@
         <li><span class="badge badge-underpaid">underpaid</span>: received less than expected, with the delta</li>
         <li><span class="badge badge-overpaid">overpaid</span>: received more than expected, with the delta</li>
         <li><span class="badge badge-missing">missing</span>: invoice with no matching payment</li>
+        <li><span class="badge badge-clawed_back">clawed_back</span>: a matched payment was later clawed back, so the invoice is no longer an exact match. The original payment hash stays on the row.</li>
         <li><span class="badge badge-unmatched_payment">unmatched_payment</span>: incoming payment that matches no invoice, for example with no tag, an unknown tag, or a currency mismatch</li>
       </ul>
       <p>Several payments to the same invoice are summed, and a <code>multiple_payments</code> note is added.</p>
@@ -180,7 +182,7 @@ node xrpl-reconcile/bin/xrpl-reconcile.js reconcile \
       <p class="fineprint">XRPL Books is an independent open-source and developer tools project, not affiliated with, endorsed by, or sponsored by Ripple Labs Inc. or the XRP Ledger Foundation. &ldquo;XRP&rdquo; is a registered trademark of the XRP Ledger Foundation.</p>
         <details open>
           <summary>Which CSV columns does xrpl-reconcile export for each payment?</summary>
-          <p>transactions.csv has these columns: tx_hash, ledger_index, timestamp_utc, timestamp_et, direction, account, counterparty, receipt_type, currency, issuer, delivered_amount, fee_xrp, tx_result, destination_tag, source_tag, invoice_id, parent_batch_id, memo_utf8 and memo_hex.</p>
+          <p>transactions.csv has these columns: tx_hash, ledger_index, timestamp_utc, timestamp_et, direction, account, counterparty, receipt_type, currency, issuer, delivered_amount, fee_xrp, tx_result, destination_tag, source_tag, invoice_id, parent_batch_id, frozen, freeze_type, clawback_enabled, memo_utf8 and memo_hex.</p>
         </details>
 <details>
           <summary>How are payments matched to invoices?</summary>
