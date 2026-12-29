@@ -42,6 +42,7 @@ export function buildProofOfPaymentMarkdown({ account, network, reconciliation, 
     "| Overpaid | " + reconciliation.counts.overpaid + " |",
     "| Missing (unpaid) | " + reconciliation.counts.missing + " |",
     "| Issuer mismatch | " + (reconciliation.counts.issuer_mismatch || 0) + " |",
+    "| Clawed back | " + (reconciliation.counts.clawed_back || 0) + " |",
     "| Unmatched incoming payments | " + reconciliation.counts.unmatched_payment + " |",
     "| Issuer mismatch payments | " + (reconciliation.totals.issuer_mismatch_payments || 0) + " |",
     "",
@@ -71,7 +72,7 @@ export function buildProofOfPaymentMarkdown({ account, network, reconciliation, 
   return lines.join("\n");
 }
 
-export async function writeReconciliationBundle({ outDir, account, network, payments, reconciliation }) {
+export async function writeReconciliationBundle({ outDir, account, network, payments, reconciliation, freezeWarnings = [] }) {
   await fs.mkdir(outDir, { recursive: true });
   const generatedAt = new Date();
   const txCsv = buildTransactionsCsv(payments);
@@ -84,7 +85,8 @@ export async function writeReconciliationBundle({ outDir, account, network, paym
     generated_at_et: formatEt(generatedAt),
     counts: reconciliation.counts,
     totals: reconciliation.totals,
-    rows: reconciliation.rows.map(({ payments: pList, issuer_mismatch_payments: mismatchList, ...rest }) => ({
+    freeze_warnings: freezeWarnings.length ? freezeWarnings : (payments.freeze_warnings || []),
+    rows: reconciliation.rows.map(({ payments: pList, issuer_mismatch_payments: mismatchList, clawbacks: clawbackList, ...rest }) => ({
       ...rest,
       matched_payments: (pList || []).map((p) => ({
         tx_hash: p.tx_hash,
@@ -117,6 +119,14 @@ export async function writeReconciliationBundle({ outDir, account, network, paym
         memo_utf8: p.memo_utf8,
         reason: "issuer_mismatch",
       })),
+      clawbacks: (clawbackList || []).map((c) => ({
+        tx_hash: c.tx_hash,
+        ledger_index: c.ledger_index,
+        delivered_amount: c.delivered_amount,
+        currency: c.currency,
+        issuer: c.issuer,
+        receipt_type: "clawback",
+      })),
     })),
   };
 
@@ -125,6 +135,7 @@ export async function writeReconciliationBundle({ outDir, account, network, paym
     reconciliationCsv: path.join(outDir, "reconciliation.csv"),
     proofMd: path.join(outDir, "proof-of-payment.md"),
     summaryJson: path.join(outDir, "summary.json"),
+    freezeWarningsJson: path.join(outDir, "freeze-warnings.json"),
   };
 
   await Promise.all([
@@ -132,6 +143,7 @@ export async function writeReconciliationBundle({ outDir, account, network, paym
     fs.writeFile(files.reconciliationCsv, recCsv, "utf8"),
     fs.writeFile(files.proofMd, proofMd, "utf8"),
     fs.writeFile(files.summaryJson, JSON.stringify(summaryJson, null, 2) + "\n", "utf8"),
+    fs.writeFile(files.freezeWarningsJson, JSON.stringify(summaryJson.freeze_warnings, null, 2) + "\n", "utf8"),
   ]);
 
   return { files, summaryJson };

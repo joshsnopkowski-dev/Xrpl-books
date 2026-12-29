@@ -1,0 +1,20 @@
+{
+  "account": "rDvuE3MJoh7FtiWvF3qTYCgFQmtXkiuVE2",
+  "account_objects": [
+    {
+      "Account": "rDvuE3MJoh7FtiWvF3qTYCgFQmtXkiuVE2",
+      "Flags": 2,
+      "LedgerEntryType": "MPToken",
+      "MPTAmount": "1926984096249539",
+      "MPTokenIssuanceID": "064E27366D15D1F5614B4D4E3183F835BCD62E7F6FD9FFD8",
+      "OwnerNode": "0",
+      "PreviousTxnID": "1B01DD68DCF5481DA81930657F2A6F1B06DA48F9AED41BADF99A663E8ECE54BD",
+      "PreviousTxnLgrSeq": 109197657,
+      "index": "153BBFF47945AB094FC1B612452B0903858C878C1BEDFA912F23364335446676"
+    }
+  ],
+  "ledger_hash": "2EC4ACF580FA8C2EF2C4AF8C50C000474BAC62157C238ACE7D44DBB120256532",
+  "ledger_index": 109321322,
+  "validated": true,
+  "status": "success"
+}

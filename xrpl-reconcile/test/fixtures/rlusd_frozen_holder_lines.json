@@ -1,0 +1,21 @@
+{
+  "account": "rnXyVQzgxZe7TR1EPzTkGj2jxH4LMJYh66",
+  "ledger_hash": "B6794F2B9BEEFFF111CCAC5DA55A917FD72AE49379A1392153AC21A1EB71F334",
+  "ledger_index": 109321335,
+  "lines": [
+    {
+      "account": "rMxCKbEDwqr76QuheSUMdEGf4B9xJ8m5De",
+      "balance": "0",
+      "currency": "524C555344000000000000000000000000000000",
+      "deep_freeze_peer": true,
+      "freeze_peer": true,
+      "limit": "0",
+      "limit_peer": "0",
+      "no_ripple": true,
+      "quality_in": 0,
+      "quality_out": 0
+    }
+  ],
+  "validated": true,
+  "status": "success"
+}

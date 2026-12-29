@@ -94,6 +94,9 @@ test("optional locked-balances fetch uses fixture objects and writes locked-bala
       }
       return { account_objects: [], ledger_index: 109319000, ledger_hash: "A".repeat(64) };
     },
+    async getAllAccountLines() {
+      return { lines: [], ledger_index: 109319000, ledger_hash: "A".repeat(64) };
+    },
   };
 
   const without = await fetchComplianceExport({

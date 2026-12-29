@@ -65,7 +65,14 @@ async function main() {
     const csvText = await fs.readFile(opts.invoices, "utf8");
     const invoices = parseCsv(csvText);
     const reconciliation = reconcilePayments(payments, invoices, { network });
-    const { files } = await writeReconciliationBundle({ outDir, account, network, payments, reconciliation });
+    const { files } = await writeReconciliationBundle({
+      outDir,
+      account,
+      network,
+      payments,
+      reconciliation,
+      freezeWarnings: payments.freeze_warnings || [],
+    });
     console.log(JSON.stringify({ command: "reconcile", account, network, totals: reconciliation.totals, counts: reconciliation.counts, files }, null, 2));
     return;
   }

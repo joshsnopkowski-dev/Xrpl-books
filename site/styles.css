@@ -73,6 +73,7 @@ h3 { font-size: 1.2rem; margin: 1.2rem 0 0.5rem; }
 .badge-underpaid { background: #fdf0d5; color: #6b3f05; border-color: #e8c98a; }
 .badge-overpaid { background: #e3ecfb; color: #1e3a8a; border-color: #a9c0ea; }
 .badge-missing { background: #fbe1e1; color: #7f1d1d; border-color: #e6a8a8; }
+.badge-clawed_back { background: #fde8d0; color: #7c2d12; border-color: #f0b27a; }
 .badge-unmatched_payment { background: #ece6f7; color: #4c1d95; border-color: #c3b3e6; }
 
 .label-note { background: #fff; border-left: 4px solid var(--accent); padding: 0.7rem 1rem; border-radius: 6px; }

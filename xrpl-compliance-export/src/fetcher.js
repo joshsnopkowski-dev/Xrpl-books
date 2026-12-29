@@ -8,6 +8,8 @@ import {
   decodePermissionedDomainObject,
   decodeEscrowObject,
   decodePayChannelObject,
+  decodeTrustLineHolding,
+  issuerCapabilities,
 } from "./decoders.js";
 
 const COMPLIANCE_OBJECT_TYPES = [
@@ -45,7 +47,24 @@ export async function fetchComplianceExport({
   const permissionedDomains = [];
   const escrows = [];
   const payChannels = [];
+  const holdings = [];
   const seenIds = new Set();
+  const issuerCache = new Map();
+
+  async function capsFor(issuer, rpc) {
+    if (!issuer) return {};
+    if (issuerCache.has(issuer)) return issuerCache.get(issuer);
+    try {
+      const info = await rpc.request("account_info", { account: issuer, ledger_index: "validated" });
+      const caps = issuerCapabilities(info);
+      issuerCache.set(issuer, caps);
+      return caps;
+    } catch {
+      const caps = { issuer, global_freeze: false, clawback_enabled: false };
+      issuerCache.set(issuer, caps);
+      return caps;
+    }
+  }
 
   let ledgerIndex = null;
   let ledgerHash = null;
@@ -94,7 +113,34 @@ export async function fetchComplianceExport({
             break;
           case "MPToken":
             if (id) seenIds.add(id);
-            mptTokens.push(decodeMptTokenObject(obj, res.ledger_index));
+            {
+              let issuance = {};
+              const issuanceId = obj.MPTokenIssuanceID || "";
+              if (issuanceId) {
+                try {
+                  const entry = await rpc.request("ledger_entry", {
+                    mpt_issuance: issuanceId,
+                    ledger_index: pinnedLedger,
+                  });
+                  issuance = entry.node || {};
+                } catch {
+                  issuance = {};
+                }
+              }
+              const decoded = decodeMptTokenObject(obj, res.ledger_index, issuance);
+              mptTokens.push(decoded);
+              holdings.push({
+                object_type: "MPToken",
+                account: decoded.account,
+                issuer: issuance.Issuer || "",
+                currency: "MPT:" + decoded.mpt_issuance_id,
+                balance: decoded.mpt_amount,
+                frozen: decoded.frozen,
+                freeze_type: decoded.freeze_type,
+                clawback_enabled: decoded.clawback_enabled,
+                ledger_index: decoded.ledger_index,
+              });
+            }
             break;
           case "PermissionedDomain":
             if (id) seenIds.add(id);
@@ -116,10 +162,26 @@ export async function fetchComplianceExport({
       }
     }
 
+    try {
+      const lineRes = await rpc.getAllAccountLines(account, { ledgerIndex: pinnedLedger, maxPages: 5 });
+      for (const line of lineRes.lines || []) {
+        // Keep positive holdings, plus any frozen line even at a zero balance.
+        const frozenLine = Boolean(line.freeze || line.freeze_peer || line.deep_freeze || line.deep_freeze_peer);
+        if (!(Number(line.balance) > 0) && !frozenLine) continue;
+        const caps = await capsFor(line.account, rpc);
+        holdings.push(decodeTrustLineHolding(line, account, lineRes.ledger_index ?? pinnedLedger, caps));
+      }
+    } catch {
+      // Holdings freeze flags are best-effort if account_lines is unavailable.
+    }
+
     accountSummaries.push({
       account,
       balance_drops: infoRes?.account_data?.Balance ?? null,
       owner_count: infoRes?.account_data?.OwnerCount ?? null,
+      account_flags: infoRes?.account_data?.Flags ?? null,
+      global_freeze: Boolean(infoRes?.account_flags?.globalFreeze),
+      clawback_enabled: Boolean(infoRes?.account_flags?.allowTrustLineClawback),
       compliance_objects_found: totalScanned,
     });
   }
@@ -172,7 +234,10 @@ export async function fetchComplianceExport({
       escrows: escrows.length,
       pay_channels: payChannels.length,
       locked_balances: lockedBalances.length,
+      holdings: holdings.length,
+      frozen_holdings: holdings.filter((h) => h.frozen).length,
       total: credentials.length + mptIssuances.length + mptTokens.length + permissionedDomains.length
+        + holdings.length
         + (includeLockedBalances ? lockedBalances.length : 0),
     },
     credentials,
@@ -182,5 +247,6 @@ export async function fetchComplianceExport({
     escrows,
     pay_channels: payChannels,
     locked_balances: lockedBalances,
+    holdings,
   };
 }

@@ -1,0 +1,27 @@
+{
+  "_fixture_note": "SYNTHETIC fixture. No live Mainnet AMMClawback transaction was found in the issuer histories and recent ledgers scanned on 2026-12-29. Shape follows https://xrpl.org/docs/references/protocol/transactions/types/ammclawback and https://xrpl.org/docs/references/protocol/transactions/metadata.",
+  "Account": "rIssuerAMMClawback111111111111111",
+  "TransactionType": "AMMClawback",
+  "Holder": "rHolderAMMClawback111111111111111",
+  "Asset": {
+    "currency": "USD",
+    "issuer": "rIssuerAMMClawback111111111111111"
+  },
+  "Asset2": {
+    "currency": "XRP"
+  },
+  "Amount": {
+    "currency": "USD",
+    "issuer": "rIssuerAMMClawback111111111111111",
+    "value": "25"
+  },
+  "Fee": "12",
+  "Sequence": 1,
+  "hash": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+  "ledger_index": 1,
+  "date": 851202000,
+  "meta": {
+    "TransactionResult": "tesSUCCESS",
+    "AffectedNodes": []
+  }
+}

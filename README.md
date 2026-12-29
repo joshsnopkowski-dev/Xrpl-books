@@ -37,7 +37,7 @@ npm install
 npm test
 ```
 
-`npm test` currently reports 43 tests: 42 passed and 1 skipped when the local `veraPDF` binary is not installed. See [TEST-RESULTS.md](./TEST-RESULTS.md).
+`npm test` currently reports 54 tests: 53 passed and 1 skipped when the local `veraPDF` binary is not installed. See [TEST-RESULTS.md](./TEST-RESULTS.md).
 
 ---
 
@@ -52,8 +52,11 @@ Supported receipt types:
 - **EscrowCreate:** not exported as income
 - **EscrowCancel:** refund back to the original sender; not treated as invoice income
 - **PaymentChannelClaim:** receipt is the increase in the channel `Balance`; close-only or renew-only claims are not receipts
+- **Clawback / AMMClawback:** recorded as negative adjustments with `receipt_type` `clawback` when the exported account is the holder whose issued tokens were clawed back
 
-`transactions.csv` includes `receipt_type` and `parent_batch_id` (`meta.ParentBatchID`). The exporter accepts `account_tx` rows (`meta` + `tx`), API v2 `tx_json`, and expanded ledger rows that name metadata `metaData`.
+`transactions.csv` includes `receipt_type`, `parent_batch_id` (`meta.ParentBatchID`), and freeze columns `frozen`, `freeze_type`, and `clawback_enabled`. At export time the tool checks current trust-line freeze and deep-freeze flags, issuer `GlobalFreeze`, MPT lock (`lsfMPTLocked`), and whether the issuer has clawback enabled (`lsfAllowTrustLineClawback` or MPT `lsfMPTCanClawback`). Warnings are also written to `freeze-warnings.json`. The exporter accepts `account_tx` rows (`meta` + `tx`), API v2 `tx_json`, and expanded ledger rows that name metadata `metaData`.
+
+A later clawback is netted against a matched invoice. The invoice status becomes `clawed_back` instead of `exact_match`, and the original payment row stays in the audit trail.
 
 On Mainnet, RLUSD invoice matching still requires issuer `rMxCKbEDwqr76QuheSUMdEGf4B9xJ8m5De`. A wrong or missing issuer is recorded as `issuer_mismatch` on every receipt path.
 
@@ -74,8 +77,8 @@ node xrpl-reconcile/bin/xrpl-reconcile.js reconcile \
   --out ./out
 ```
 
-**Outputs:** `transactions.csv`, `reconciliation.csv`, `proof-of-payment.md`, `summary.json`.
-Flags `exact_match`, `underpaid`, `overpaid`, `missing`, `issuer_mismatch`, and `unmatched_payment`, sums multi-payment installments, and warns on duplicate exact payments. CSV string fields are protected against spreadsheet formula injection (`=`, `+`, `-`, `@`).
+**Outputs:** `transactions.csv`, `reconciliation.csv`, `proof-of-payment.md`, `summary.json`, `freeze-warnings.json`.
+Flags `exact_match`, `underpaid`, `overpaid`, `missing`, `issuer_mismatch`, `clawed_back`, and `unmatched_payment`, sums multi-payment installments, and warns on duplicate exact payments. CSV string fields are protected against spreadsheet formula injection (`=`, `+`, `-`, `@`).
 
 ---
 
@@ -103,9 +106,10 @@ Endpoints: `GET /health`, `GET /pricing`, `POST /validate` (`application/pdf` or
 
 Read-only auditor-ready CLI querying live XRPL Mainnet/Testnet public RPC (`account_objects` with server-side type filtering + pinned ledger index pagination) for:
 - **`Credential`** (subject, issuer, decoded `CredentialType`, `lsfAccepted`, expiration UTC/ET, decoded URI)
-- **`MPTokenIssuance`** (canonical 48-hex `mpt_issuance_id`, scale, max/outstanding, `LockedAmount` when present, transfer fee, decoded flags & metadata)
-- **`MPToken`** (holder, issuance ID, balance, `LockedAmount` when present, `lsfMPTLocked` / `lsfMPTAuthorized`)
+- **`MPTokenIssuance`** (canonical 48-hex `mpt_issuance_id`, scale, max/outstanding, `LockedAmount` when present, transfer fee, decoded flags & metadata, MPT lock and clawback capability)
+- **`MPToken`** (holder, issuance ID, balance, `LockedAmount` when present, `lsfMPTLocked` / `lsfMPTAuthorized`, freeze and clawback-capability flags)
 - **`PermissionedDomain`** (domain ID, owner, accepted credentials list with decoded types)
+- **Holdings** (`holdings.csv`): trust-line and MPT balances with freeze / deep-freeze / MPT lock flags and issuer clawback capability
 - Optional **locked balances** (`--locked-balances`): open `Escrow` and `PayChannel` objects, including token/MPT escrow amounts and `LockedAmount` where present
 
 ### CLI Usage
