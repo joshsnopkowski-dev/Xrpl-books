@@ -37,7 +37,7 @@ npm install
 npm test
 ```
 
-`npm test` currently reports 54 tests: 53 passed and 1 skipped when the local `veraPDF` binary is not installed. See [TEST-RESULTS.md](./TEST-RESULTS.md).
+`npm test` currently reports 65 tests: 64 passed and 1 skipped when the local `veraPDF` binary is not installed. See [TEST-RESULTS.md](./TEST-RESULTS.md).
 
 ---
 
@@ -69,13 +69,16 @@ node xrpl-reconcile/bin/xrpl-reconcile.js export \
   --network testnet \
   --out ./out
 
-# Export & reconcile against an invoice CSV
+# Export & reconcile against an invoice CSV for a calendar month
 node xrpl-reconcile/bin/xrpl-reconcile.js reconcile \
   --account rEXa6j7EfSLCdD4b55ZcK9m2dDH1kaDHMW \
   --invoices xrpl-reconcile/sample-output/invoices.csv \
   --network testnet \
+  --from 2026-12-01 --to 2026-12-31 --tz America/New_York \
   --out ./out
 ```
+
+`--from` / `--to` accept `YYYY-MM-DD` or an ISO date-time. Date-only values are inclusive calendar days in `--tz` (default `America/New_York`, matching `timestamp_et`; `UTC` is supported): `--from` is the start of that day and `--to` is the end of that day. A date-time with `Z` or a numeric offset is honored exactly. A date-time without an offset is interpreted in `--tz`, never the host machine's local zone. Invalid values, an unknown timezone, or `--from` after `--to` exit non-zero. The resolved UTC period is recorded on the payments result, in `summary.json`, and in the CLI JSON stdout. If `account_tx` paging hits `maxPages` while a marker is still present, the export sets `history_truncated: true` and warns on stderr instead of silently returning a partial history. When `--from` is set, paging stops once a page's oldest transaction is older than that bound.
 
 **Outputs:** `transactions.csv`, `reconciliation.csv`, `proof-of-payment.md`, `summary.json`, `freeze-warnings.json`.
 Flags `exact_match`, `underpaid`, `overpaid`, `missing`, `issuer_mismatch`, `clawed_back`, and `unmatched_payment`, sums multi-payment installments, and warns on duplicate exact payments. CSV string fields are protected against spreadsheet formula injection (`=`, `+`, `-`, `@`).

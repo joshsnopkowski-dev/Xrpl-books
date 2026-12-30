@@ -1,0 +1,64 @@
+{
+  "Account": "rXFzdhk7VCBSSVTorbzu6azyWeqkhpTeX",
+  "Amount": "203870000",
+  "DeliverMax": "203870000",
+  "Destination": "rBA7oBScBPccjDcmGhkmCY82v2ZeLa2K2f",
+  "DestinationTag": 58666396,
+  "Fee": "12",
+  "LastLedgerSequence": 109317702,
+  "Sequence": 109317527,
+  "SigningPubKey": "0294ABC0CFD78B4C40B2FD9EA20437295CF2B9A5819B9701E73FDDD91727F55DA2",
+  "TransactionType": "Payment",
+  "TxnSignature": "3044022063958A27309CA73FB458E2E57476CCC86320B4588124189C508F0DA41845DE3D0220464429FA79FA1FED0DEDCB508DA92377031AB405691494FA81F2932FEFF1029C",
+  "ctid": "C6840E33002E0000",
+  "date": 852080400,
+  "hash": "A1B2C3D4E5F60718293A4B5C6D7E8F90123456789ABCDEF0123456789ABCDE03",
+  "inLedger": 109317683,
+  "ledger_index": 109317683,
+  "meta": {
+    "AffectedNodes": [
+      {
+        "ModifiedNode": {
+          "FinalFields": {
+            "Account": "rXFzdhk7VCBSSVTorbzu6azyWeqkhpTeX",
+            "Balance": "1292479996",
+            "Flags": 0,
+            "OwnerCount": 0,
+            "Sequence": 109317528
+          },
+          "LedgerEntryType": "AccountRoot",
+          "LedgerIndex": "04CEF69D780558ABDC0BD5ECE63FCE26E345A56C537B62F421446B7BA48ECAC3",
+          "PreviousFields": {
+            "Balance": "1496350008",
+            "Sequence": 109317527
+          },
+          "PreviousTxnID": "ECC8E0E8D27A1E5B180B7C5A4655FD6E02E8714DF169B8C50E661676BDC021D8",
+          "PreviousTxnLgrSeq": 109317543
+        }
+      },
+      {
+        "ModifiedNode": {
+          "FinalFields": {
+            "Account": "rBA7oBScBPccjDcmGhkmCY82v2ZeLa2K2f",
+            "Balance": "15223544756",
+            "Flags": 0,
+            "OwnerCount": 0,
+            "Sequence": 74383462
+          },
+          "LedgerEntryType": "AccountRoot",
+          "LedgerIndex": "E46AD04FC6268AFC5E4B22519F0242F93A2C62D0349C6FE51ECA0E76527FAE2D",
+          "PreviousFields": {
+            "Balance": "15019674756"
+          },
+          "PreviousTxnID": "89237C8B3FED5F632C218E28451908B69A1A8C343AE3718E3ADDA4235FB77E02",
+          "PreviousTxnLgrSeq": 109317675
+        }
+      }
+    ],
+    "TransactionIndex": 46,
+    "TransactionResult": "tesSUCCESS",
+    "delivered_amount": "203870000"
+  },
+  "validated": true,
+  "status": "success"
+}

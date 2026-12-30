@@ -1,5 +1,7 @@
 // MIT License — Shared XRPL JSON-RPC client with failover & retry
 
+import { accountTxCloseMs } from "./time.js";
+
 export const NETWORK_ENDPOINTS = {
   mainnet: [
     "https://xrplcluster.com/",
@@ -85,10 +87,11 @@ export class XrplRpcClient {
     throw lastError || new Error("All XRPL RPC endpoints failed for " + method);
   }
 
-  async getAllAccountTx(account, { ledgerIndexMin = -1, ledgerIndexMax = -1, limit = 200, maxPages = 100 } = {}) {
+  async getAllAccountTx(account, { ledgerIndexMin = -1, ledgerIndexMax = -1, limit = 200, maxPages = 100, fromMs = null } = {}) {
     const transactions = [];
     let marker = undefined;
     let pages = 0;
+    let truncated = false;
     do {
       const params = {
         account,
@@ -99,12 +102,29 @@ export class XrplRpcClient {
       };
       if (marker !== undefined) params.marker = marker;
       const res = await this.request("account_tx", params);
-      if (Array.isArray(res.transactions)) {
-        transactions.push(...res.transactions);
-      }
+      const pageTxs = Array.isArray(res.transactions) ? res.transactions : [];
+      transactions.push(...pageTxs);
       marker = res.marker;
       pages++;
+
+      // account_tx with forward:false is newest-first. Once a page's oldest
+      // close time is before fromMs, later pages cannot contain in-period rows.
+      if (fromMs !== null && fromMs !== undefined && pageTxs.length > 0) {
+        const oldestMs = accountTxCloseMs(pageTxs[pageTxs.length - 1]);
+        if (oldestMs !== null && oldestMs < fromMs) {
+          marker = undefined;
+          break;
+        }
+      }
     } while (marker !== undefined && pages < maxPages);
+
+    if (marker !== undefined && pages >= maxPages) {
+      truncated = true;
+    }
+
+    transactions.truncated = truncated;
+    transactions.pages = pages;
+    transactions.history_truncated = truncated;
     return transactions;
   }
 

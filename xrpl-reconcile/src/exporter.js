@@ -5,6 +5,8 @@ import {
   formatUtc,
   formatEt,
   rippleTimeToDate,
+  resolvePeriod,
+  DEFAULT_PERIOD_TZ,
   decodeMemos,
   dropsToXrpString,
   extractDeliveredAmount,
@@ -566,15 +568,25 @@ export async function exportAccountPayments({
   endpoints,
   from,
   to,
+  tz = DEFAULT_PERIOD_TZ,
   includeFailed = true,
   client,
   annotateFreeze = true,
+  maxPages = 100,
 }) {
+  const period = resolvePeriod({ from, to, tz });
   const rpc = client || new XrplRpcClient({ network, endpoints });
-  const rawTxs = await rpc.getAllAccountTx(account);
+  const fetched = await rpc.getAllAccountTx(account, {
+    fromMs: period.fromMs,
+    maxPages,
+  });
+  const rawTxs = Array.isArray(fetched) ? fetched : (fetched?.transactions || []);
+  const historyTruncated = Boolean(
+    fetched?.history_truncated || fetched?.truncated || rawTxs.history_truncated || rawTxs.truncated
+  );
 
-  const fromMs = from ? new Date(from).getTime() : null;
-  const toMs = to ? new Date(to).getTime() : null;
+  const fromMs = period.fromMs;
+  const toMs = period.toMs;
 
   const payments = [];
   for (const entry of rawTxs) {
@@ -597,6 +609,16 @@ export async function exportAccountPayments({
     const annotated = await annotateFreezeState({ account, rows: payments, client: rpc, network, endpoints });
     payments.freeze_warnings = annotated.freeze_warnings;
   }
+
+  payments.period = {
+    tz: period.tz,
+    from: period.from,
+    to: period.to,
+  };
+  payments.history_truncated = historyTruncated;
+  payments.history_truncated_message = historyTruncated
+    ? "account_tx history was truncated after maxPages with a marker still present; oldest transactions may be missing"
+    : "";
 
   return payments;
 }

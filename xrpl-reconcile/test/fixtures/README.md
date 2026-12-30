@@ -23,3 +23,6 @@ Fetched once from public XRPL Mainnet JSON-RPC (`tx` with `binary: false`) and s
 | `rlusd_issuer_account_info.json` | RLUSD issuer `rMxCKbEDwqr76QuheSUMdEGf4B9xJ8m5De` | Live Mainnet clawback-enabled issuer flags |
 | `rlusd_frozen_holder_lines.json` | holder `rnXyVQzgxZe7TR1EPzTkGj2jxH4LMJYh66` | Live Mainnet RLUSD freeze_peer and deep_freeze_peer |
 | `ammclawback.synthetic.json` | SYNTHETIC | No live AMMClawback found; shape from xrpl.org AMMClawback docs |
+| `period_nov30_evening.synthetic.json` | SYNTHETIC | Copy of Day 8 Payment `035A27AB14A31FDCDE1EEF289A8C139CCEECBD827C7FC4AC4ABCF21B939C0211` with close time set to 2026-11-30 20:00 ET (`2026-12-01T01:00:00Z`, Ripple date `849402000`) and a synthetic hash |
+| `period_dec15_mid.synthetic.json` | SYNTHETIC | Same Day 8 Payment shape with close time set to 2026-12-15 12:00 ET (`2026-12-15T17:00:00Z`, Ripple date `850669200`) and a synthetic hash |
+| `period_dec31_evening.synthetic.json` | SYNTHETIC | Same Day 8 Payment shape with close time set to 2026-12-31 20:00 ET (`2027-01-01T01:00:00Z`, Ripple date `852080400`) and a synthetic hash |
