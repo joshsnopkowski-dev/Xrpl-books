@@ -1,8 +1,8 @@
 # XRPL Books — Verification & Test Results
 
-**Suite run:** Tuesday, Dec 29, 2026 (UTC)
-**Command:** `npm test` on Node v22.24.0
-**Result:** 54 tests, 53 passed, 0 failed, 1 skipped
+**Suite run:** Wednesday, Dec 30, 2026 (UTC)
+**Command:** `npm test` on Node v24.24.0
+**Result:** 65 tests, 64 passed, 0 failed, 1 skipped
 **Skip reason:** the PDF/UA end-to-end case is skipped when the local veraPDF binary is not installed
 **Cost:** $0.00 (public read-only Mainnet/Testnet RPC; no paid services)
 **Publishing / External Accounts:** None
@@ -15,11 +15,11 @@ The Dec 21, 2026 Testnet sample files remain the historical sample outputs. They
 
 | Suite / Module | Tests Run | Passed | Failed | Skipped | Notes |
 |---|---:|---:|---:|---:|---|
-| `shared/` (RPC, time, hex, currency, CSV) | 4 | **4** | 0 | 0 | Unit tests |
-| Module 1: `xrpl-reconcile` | 37 | **37** | 0 | 0 | Unit + live Testnet export + offline Mainnet fixtures, including clawback and freeze |
+| `shared/` (RPC, time, hex, currency, CSV) | 10 | **10** | 0 | 0 | Unit tests, including `--from`/`--to` period parsing |
+| Module 1: `xrpl-reconcile` | 42 | **42** | 0 | 0 | Unit + live Testnet export + offline Mainnet fixtures, including clawback, freeze, and period cutoffs |
 | Module 2: `pdfua-x402-api` | 2 | **1** | 0 | 1 | Payment-only source check passed; E2E skipped without veraPDF |
 | Module 3: `xrpl-compliance-export` | 11 | **11** | 0 | 0 | Unit + live Testnet/Mainnet + locked-balance and freeze/clawback holdings fixtures |
-| **Total** | **54** | **53** | **0** | **1** | **53 passed, 1 skipped** |
+| **Total** | **65** | **64** | **0** | **1** | **64 passed, 1 skipped** |
 
 ---
 
@@ -34,6 +34,8 @@ At export time, issued-token rows are annotated with `frozen`, `freeze_type`, an
 Exports include `receipt_type` and `parent_batch_id` (`meta.ParentBatchID`). Inputs may use `meta`, expanded-ledger `metaData`, or API v2 `tx_json`.
 
 Mainnet RLUSD invoice matching still requires issuer `rMxCKbEDwqr76QuheSUMdEGf4B9xJ8m5De` and records `issuer_mismatch` when the issuer is wrong or missing. That check applies to CheckCash and other receipt paths, not only Payment.
+
+`--from` / `--to` date-only values are inclusive calendar days in `--tz` (default `America/New_York`). Offline tests cover July and January ET bounds, the 2026-03-08 and 2026-11-01 DST transition days, offset date-times, no-offset date-times interpreted in `--tz`, invalid input, `from > to`, December ET vs UTC month-boundary rows, early-stop paging at `fromMs`, and `history_truncated` when `maxPages` is hit.
 
 ### Offline Mainnet fixtures (Days 7–8 research hashes, fetched once)
 
@@ -56,6 +58,7 @@ Days 7–8 did not record an EscrowCancel or PaymentChannelClaim hash. Those pat
 ### Synthetic fixture
 
 - `ammclawback.synthetic.json` is labeled SYNTHETIC. No live Mainnet `AMMClawback` transaction was found in the issuer histories and recent ledgers scanned on Dec 29, 2026. The shape follows https://xrpl.org/docs/references/protocol/transactions/types/ammclawback.
+- `period_nov30_evening.synthetic.json`, `period_dec15_mid.synthetic.json`, and `period_dec31_evening.synthetic.json` are labeled SYNTHETIC. They reuse the Day 8 Payment JSON and change the ledger close time (and hash) so the rows sit on the November/December ET month boundary.
 
 ### Historical Dec 21, 2026 Testnet sample
 
@@ -91,3 +94,4 @@ Live Testnet objects from the Dec 21 sample are unchanged: issuer `rhcS3u4iwzTTK
 - Dec 21, 2026: original 11-test Testnet verification write-up. That count is stale.
 - Dec 24, 2026: issuer-matching work reported 23 passed and 1 skipped.
 - Dec 29, 2026 earlier run: multi-receipt and locked-balance work reported 42 passed and 1 skipped of 43.
+- Dec 29, 2026 freeze/clawback run: 53 passed and 1 skipped of 54.

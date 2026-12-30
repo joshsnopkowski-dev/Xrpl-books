@@ -196,15 +196,15 @@
           </form>
           <p class="fineprint">Independent project. Not affiliated with Ripple Labs Inc. or the XRP Ledger Foundation.</p>
         </div>
-        <aside class="hero-card" aria-label="Verification summary from TEST-RESULTS.md, Dec 29, 2026">
-          <h2 class="card-title">Verification summary · Dec 29, 2026</h2>
+        <aside class="hero-card" aria-label="Verification summary from TEST-RESULTS.md, Dec 30, 2026">
+          <h2 class="card-title">Verification summary · Dec 30, 2026</h2>
           <dl class="stats">
             <div><dt>Testnet payments in the Dec 21 sample</dt><dd>24</dd></div>
             <div><dt>Invoices in that sample</dt><dd>20</dd></div>
             <div><dt>Compliance object types in the default export</dt><dd>4 of 4</dd></div>
-            <div><dt>Automated tests</dt><dd>53 passed, 1 skipped of 54</dd></div>
+            <div><dt>Automated tests</dt><dd>64 passed, 1 skipped of 65</dd></div>
           </dl>
-          <p class="fineprint">Sample payment and invoice counts are from the Dec 21, 2026 XRPL Testnet run. The automated-test count is from the Dec 29, 2026 <code>npm test</code> run recorded in TEST-RESULTS.md: 53 passed, 0 failed, 1 skipped because local veraPDF is not installed.</p>
+          <p class="fineprint">Sample payment and invoice counts are from the Dec 21, 2026 XRPL Testnet run. The automated-test count is from the Dec 30, 2026 <code>npm test</code> run recorded in TEST-RESULTS.md: 64 passed, 0 failed, 1 skipped because local veraPDF is not installed.</p>
         </aside>
       </div>
     </section>
@@ -218,7 +218,7 @@
             <h3 id="t1"><code>xrpl-reconcile</code></h3>
             <p class="card-sub">RLUSD &amp; XRP Business Reconciliation Kit</p>
             <ul>
-              <li>Pulls full <code>account_tx</code> history from public XRPL nodes (mainnet read-only or testnet), with pagination and optional date range.</li>
+              <li>Pulls full <code>account_tx</code> history from public XRPL nodes (mainnet read-only or testnet), with pagination and an optional date range. Date-only <code>--from</code> / <code>--to</code> values are inclusive calendar days in <code>--tz</code> (default <code>America/New_York</code>).</li>
               <li>Exports incoming and outgoing XRP and IOU/RLUSD receipts with DestinationTag, SourceTag, InvoiceID, and Memos decoded as UTF-8 plus raw hex. Receipt types include Payment, CheckCash, EscrowFinish, EscrowCancel refunds, PaymentChannelClaim balance increases, and Clawback adjustments.</li>
               <li>Uses <code>meta.delivered_amount</code> for Payment and CheckCash. EscrowFinish uses the deleted Escrow Amount. Channel claims use the increase in channel Balance. EscrowCreate is not income. Clawback rows are negative adjustments.</li>
               <li>Adds <code>receipt_type</code>, <code>parent_batch_id</code>, <code>frozen</code>, <code>freeze_type</code> and <code>clawback_enabled</code> columns. On Mainnet, RLUSD matching still requires issuer <code>rMxCKbEDwqr76QuheSUMdEGf4B9xJ8m5De</code>.</li>

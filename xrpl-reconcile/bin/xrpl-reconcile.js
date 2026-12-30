@@ -23,8 +23,8 @@ function parseArgs(argv) {
 function usage() {
   console.log([
     "Usage:",
-    "  xrpl-reconcile export --account <rAddress> [--network testnet|mainnet] [--from ISO] [--to ISO] [--out ./output]",
-    "  xrpl-reconcile reconcile --account <rAddress> --invoices <invoices.csv> [--network testnet|mainnet] [--from ISO] [--to ISO] [--out ./output]",
+    "  xrpl-reconcile export --account <rAddress> [--network testnet|mainnet] [--from ISO] [--to ISO] [--tz IANA] [--out ./output]",
+    "  xrpl-reconcile reconcile --account <rAddress> --invoices <invoices.csv> [--network testnet|mainnet] [--from ISO] [--to ISO] [--tz IANA] [--out ./output]",
   ].join("\n"));
 }
 
@@ -47,13 +47,27 @@ async function main() {
     network,
     from: opts.from,
     to: opts.to,
+    tz: opts.tz,
   });
+
+  if (payments.history_truncated) {
+    console.error("Warning: " + payments.history_truncated_message);
+  }
 
   if (cmd === "export") {
     await fs.mkdir(outDir, { recursive: true });
     const outPath = path.join(outDir, "transactions.csv");
     await fs.writeFile(outPath, buildTransactionsCsv(payments), "utf8");
-    console.log(JSON.stringify({ command: "export", account, network, exported: payments.length, outPath }, null, 2));
+    console.log(JSON.stringify({
+      command: "export",
+      account,
+      network,
+      exported: payments.length,
+      outPath,
+      period: payments.period,
+      history_truncated: Boolean(payments.history_truncated),
+      history_truncated_message: payments.history_truncated_message || "",
+    }, null, 2));
     return;
   }
 
@@ -72,8 +86,21 @@ async function main() {
       payments,
       reconciliation,
       freezeWarnings: payments.freeze_warnings || [],
+      period: payments.period,
+      historyTruncated: payments.history_truncated,
+      historyTruncatedMessage: payments.history_truncated_message,
     });
-    console.log(JSON.stringify({ command: "reconcile", account, network, totals: reconciliation.totals, counts: reconciliation.counts, files }, null, 2));
+    console.log(JSON.stringify({
+      command: "reconcile",
+      account,
+      network,
+      totals: reconciliation.totals,
+      counts: reconciliation.counts,
+      files,
+      period: payments.period,
+      history_truncated: Boolean(payments.history_truncated),
+      history_truncated_message: payments.history_truncated_message || "",
+    }, null, 2));
     return;
   }
 

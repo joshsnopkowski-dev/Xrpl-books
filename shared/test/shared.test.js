@@ -17,6 +17,9 @@ import {
   toCsv,
   parseCsv,
   sanitizeCsvCell,
+  resolvePeriod,
+  parsePeriodBound,
+  DEFAULT_PERIOD_TZ,
 } from "../index.js";
 
 test("time: Ripple epoch converts accurately to UTC and ET", () => {
@@ -25,6 +28,66 @@ test("time: Ripple epoch converts accurately to UTC and ET", () => {
   assert.equal(formatUtc(rippleTs), "2026-12-21T21:00:00.000Z");
   assert.equal(formatEt(rippleTs), "2026-12-21 16:00:00 EST");
   assert.equal(rippleTimeToDate(null), null);
+});
+
+test("period: date-only bounds are inclusive calendar days in America/New_York", () => {
+  const december = resolvePeriod({ from: "2026-12-01", to: "2026-12-31" });
+  assert.equal(december.tz, DEFAULT_PERIOD_TZ);
+  assert.equal(december.from, "2026-12-01T05:00:00.000Z");
+  assert.equal(december.to, "2027-01-01T04:59:59.999Z");
+
+  const july = resolvePeriod({ from: "2026-07-15", to: "2026-07-15", tz: "America/New_York" });
+  assert.equal(july.from, "2026-07-15T04:00:00.000Z");
+  assert.equal(july.to, "2026-07-16T03:59:59.999Z");
+
+  const january = resolvePeriod({ from: "2026-01-15", to: "2026-01-15", tz: "America/New_York" });
+  assert.equal(january.from, "2026-01-15T05:00:00.000Z");
+  assert.equal(january.to, "2026-01-16T04:59:59.999Z");
+});
+
+test("period: UTC timezone uses UTC midnight and inclusive end of day", () => {
+  const period = resolvePeriod({ from: "2026-12-01", to: "2026-12-31", tz: "UTC" });
+  assert.equal(period.from, "2026-12-01T00:00:00.000Z");
+  assert.equal(period.to, "2026-12-31T23:59:59.999Z");
+});
+
+test("period: DST transition days stay aligned to America/New_York wall clocks", () => {
+  const spring = resolvePeriod({ from: "2026-03-08", to: "2026-03-08" });
+  assert.equal(spring.from, "2026-03-08T05:00:00.000Z");
+  assert.equal(spring.to, "2026-03-09T03:59:59.999Z");
+
+  const fall = resolvePeriod({ from: "2026-11-01", to: "2026-11-01" });
+  assert.equal(fall.from, "2026-11-01T04:00:00.000Z");
+  assert.equal(fall.to, "2026-11-02T04:59:59.999Z");
+});
+
+test("period: offset date-times are honored exactly", () => {
+  const zulu = parsePeriodBound("2026-12-31T23:59:59Z", { bound: "to", tz: "America/New_York" });
+  assert.equal(new Date(zulu).toISOString(), "2026-12-31T23:59:59.000Z");
+
+  const eastern = parsePeriodBound("2026-12-31T23:59:59-05:00", { bound: "to", tz: "UTC" });
+  assert.equal(new Date(eastern).toISOString(), "2027-01-01T04:59:59.000Z");
+});
+
+test("period: date-time without offset is interpreted in --tz, not the host zone", () => {
+  const previousTz = process.env.TZ;
+  process.env.TZ = "Pacific/Honolulu";
+  try {
+    const ny = parsePeriodBound("2026-12-31T23:59:59", { bound: "from", tz: "America/New_York" });
+    const utc = parsePeriodBound("2026-12-31T23:59:59", { bound: "from", tz: "UTC" });
+    assert.equal(new Date(ny).toISOString(), "2027-01-01T04:59:59.000Z");
+    assert.equal(new Date(utc).toISOString(), "2026-12-31T23:59:59.000Z");
+  } finally {
+    if (previousTz === undefined) delete process.env.TZ;
+    else process.env.TZ = previousTz;
+  }
+});
+
+test("period: invalid input and from>to throw", () => {
+  assert.throws(() => parsePeriodBound("12/31/2026x", { bound: "to" }), /Invalid to value/);
+  assert.throws(() => parsePeriodBound("2026-02-31", { bound: "from" }), /Invalid from date/);
+  assert.throws(() => resolvePeriod({ from: "2026-12-31", to: "2026-12-01" }), /--from is after --to/);
+  assert.throws(() => resolvePeriod({ from: "2026-12-01", tz: "Not/AZone" }), /Invalid timezone/);
 });
 
 test("hex: UTF-8 and binary memo decoding", () => {

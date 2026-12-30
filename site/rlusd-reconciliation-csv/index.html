@@ -174,7 +174,8 @@ node xrpl-reconcile/bin/xrpl-reconcile.js export \
 # Export and reconcile against an invoice CSV, optionally limited by date
 node xrpl-reconcile/bin/xrpl-reconcile.js reconcile \
   --account &lt;rAddress&gt; --invoices invoices.csv --network testnet \
-  --from 2026-12-01 --to 2026-12-31 --out ./out</code></pre>
+  --from 2026-12-01 --to 2026-12-31 --tz America/New_York --out ./out</code></pre>
+      <p>Date-only <code>--from</code> and <code>--to</code> values are inclusive calendar days in <code>--tz</code> (default <code>America/New_York</code>, matching the <code>timestamp_et</code> column). <code>--from 2026-12-01 --to 2026-12-31</code> therefore includes every payment on December 31 in that zone. A date-time with an offset or <code>Z</code> is honored exactly; a date-time without an offset is interpreted in <code>--tz</code>.</p>
       <p>Outputs: <code>transactions.csv</code>, <code>reconciliation.csv</code>, <code>proof-of-payment.md</code> and <code>summary.json</code>. CSV string fields are protected against spreadsheet formula injection.</p>
       <p class="downloads">Download the sample files: <a href="/samples/transactions.csv" download>transactions.csv</a> · <a href="/samples/reconciliation.csv" download>reconciliation.csv</a> · <a href="/samples/invoices.csv" download>invoices.csv</a> · <a href="/samples/proof-of-payment.md" download>proof-of-payment.md</a></p>
 

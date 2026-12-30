@@ -72,7 +72,17 @@ export function buildProofOfPaymentMarkdown({ account, network, reconciliation, 
   return lines.join("\n");
 }
 
-export async function writeReconciliationBundle({ outDir, account, network, payments, reconciliation, freezeWarnings = [] }) {
+export async function writeReconciliationBundle({
+  outDir,
+  account,
+  network,
+  payments,
+  reconciliation,
+  freezeWarnings = [],
+  period = payments?.period || null,
+  historyTruncated = Boolean(payments?.history_truncated),
+  historyTruncatedMessage = payments?.history_truncated_message || "",
+}) {
   await fs.mkdir(outDir, { recursive: true });
   const generatedAt = new Date();
   const txCsv = buildTransactionsCsv(payments);
@@ -86,6 +96,9 @@ export async function writeReconciliationBundle({ outDir, account, network, paym
     counts: reconciliation.counts,
     totals: reconciliation.totals,
     freeze_warnings: freezeWarnings.length ? freezeWarnings : (payments.freeze_warnings || []),
+    period: period || payments.period || null,
+    history_truncated: historyTruncated,
+    history_truncated_message: historyTruncated ? historyTruncatedMessage : "",
     rows: reconciliation.rows.map(({ payments: pList, issuer_mismatch_payments: mismatchList, clawbacks: clawbackList, ...rest }) => ({
       ...rest,
       matched_payments: (pList || []).map((p) => ({
