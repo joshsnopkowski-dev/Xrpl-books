@@ -26,3 +26,8 @@ Fetched once from public XRPL Mainnet JSON-RPC (`tx` with `binary: false`) and s
 | `period_nov30_evening.synthetic.json` | SYNTHETIC | Copy of Day 8 Payment `035A27AB14A31FDCDE1EEF289A8C139CCEECBD827C7FC4AC4ABCF21B939C0211` with close time set to 2026-11-30 20:00 ET (`2026-12-01T01:00:00Z`, Ripple date `849402000`) and a synthetic hash |
 | `period_dec15_mid.synthetic.json` | SYNTHETIC | Same Day 8 Payment shape with close time set to 2026-12-15 12:00 ET (`2026-12-15T17:00:00Z`, Ripple date `850669200`) and a synthetic hash |
 | `period_dec31_evening.synthetic.json` | SYNTHETIC | Same Day 8 Payment shape with close time set to 2026-12-31 20:00 ET (`2027-01-01T01:00:00Z`, Ripple date `852080400`) and a synthetic hash |
+| `payment_sci_delivermax.v2.json` | `008395C6649137DB13B9286A6B74310CBCD171AEFA4F24D3F635B873DBB7B21C` | Live Mainnet Payment; API v2 `DeliverMax.value` is `1000000000000000e3` |
+| `payment_iou_12dp.v2.json` | `8CCB4C68CE214B3E42B63899E8C113414736859E1C40836DE4AA117709F3600F` | Live Mainnet Payment; `delivered_amount.value` is `433.035154300822` |
+| `trustset_limit_sci.v2.json` | `4EE9A376F5FD902C79A6B3DA00D86DF88B1558CA1BAA8535A0A4CA986576509D` | Live Mainnet TrustSet; `LimitAmount.value` is `1000000000000000e-1` |
+| `clawback_exact_delta.synthetic.json` | SYNTHETIC | RippleState balances `-1000.1` → `-999.9`; exact clawed amount `0.2` |
+| `clawback_sci_delta.synthetic.json` | SYNTHETIC | RippleState balances in XRPL scientific notation; exact clawed amount `0.1` |

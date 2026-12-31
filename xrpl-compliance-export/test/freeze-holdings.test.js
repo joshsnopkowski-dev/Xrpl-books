@@ -59,3 +59,18 @@ test("account_lines freeze_peer flags decode for a holder", () => {
   assert.equal(row.freeze_type, "lsfFreeze");
   assert.equal(row.clawback_enabled, true);
 });
+
+test("trust-line holdings normalize XRPL scientific-notation balances", () => {
+  const row = decodeTrustLineHolding(
+    {
+      account: "rIssuer",
+      currency: "USD",
+      balance: "1000000000000000e-1",
+    },
+    "rHolder",
+    10,
+    { clawback_enabled: false, global_freeze: false }
+  );
+  assert.equal(row.balance, "100000000000000");
+  assert.doesNotMatch(row.balance, /e/i);
+});

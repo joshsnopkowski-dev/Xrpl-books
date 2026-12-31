@@ -1,0 +1,49 @@
+{
+  "_fixture_note": "SYNTHETIC fixture. Trust-line Clawback whose RippleState Balance values are -1000.1 and -999.9. IEEE float subtraction reports 0.20000000000004547; the exact clawed amount is 0.2. Also includes scientific-notation balances 1000000000000000e-1 to 999999999999999e-1 so the delta path must parse XRPL exponent strings.",
+  "Account": "rIssuerExactDelta1111111111111111",
+  "Amount": {
+    "currency": "USD",
+    "issuer": "rHolderExactDelta1111111111111111",
+    "value": "0.2"
+  },
+  "Fee": "12",
+  "Sequence": 1,
+  "TransactionType": "Clawback",
+  "date": 852076800,
+  "hash": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+  "ledger_index": 109362200,
+  "meta": {
+    "AffectedNodes": [
+      {
+        "ModifiedNode": {
+          "FinalFields": {
+            "Balance": {
+              "currency": "USD",
+              "issuer": "rrrrrrrrrrrrrrrrrrrrBZbvji",
+              "value": "-999.9"
+            },
+            "HighLimit": {
+              "currency": "USD",
+              "issuer": "rIssuerExactDelta1111111111111111",
+              "value": "0"
+            },
+            "LowLimit": {
+              "currency": "USD",
+              "issuer": "rHolderExactDelta1111111111111111",
+              "value": "0"
+            }
+          },
+          "LedgerEntryType": "RippleState",
+          "PreviousFields": {
+            "Balance": {
+              "currency": "USD",
+              "issuer": "rrrrrrrrrrrrrrrrrrrrBZbvji",
+              "value": "-1000.1"
+            }
+          }
+        }
+      }
+    ],
+    "TransactionResult": "tesSUCCESS"
+  }
+}

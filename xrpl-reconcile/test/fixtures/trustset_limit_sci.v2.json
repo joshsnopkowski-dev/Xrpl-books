@@ -1,0 +1,27 @@
+{
+  "_fixture_note": "Live Mainnet TrustSet 4EE9A376F5FD902C79A6B3DA00D86DF88B1558CA1BAA8535A0A4CA986576509D fetched 2026-12-31 from s1.ripple.com. LimitAmount.value is 1000000000000000e-1.",
+  "close_time_iso": "2026-12-31T12:29:50Z",
+  "hash": "4EE9A376F5FD902C79A6B3DA00D86DF88B1558CA1BAA8535A0A4CA986576509D",
+  "ledger_index": 109362135,
+  "validated": true,
+  "tx_json": {
+    "Account": "rfaeHxM6UoTG8UkhFBLaJk8D4WmnwmeZtf",
+    "Fee": "0",
+    "Flags": 3221225472,
+    "LimitAmount": {
+      "currency": "53432B3743333700000000000000000000000000",
+      "issuer": "rheAvcUSD775zjxux4YRrrusfbCLnkH52u",
+      "value": "1000000000000000e-1"
+    },
+    "Sequence": 106240309,
+    "SigningPubKey": "",
+    "TransactionType": "TrustSet",
+    "ledger_index": 109362135,
+    "ctid": "C684BBD700080000",
+    "date": 852035390
+  },
+  "meta": {
+    "TransactionResult": "tesSUCCESS",
+    "TransactionIndex": 8
+  }
+}

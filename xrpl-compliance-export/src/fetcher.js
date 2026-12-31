@@ -1,6 +1,6 @@
 // MIT License — Module 3: Live XRPL compliance object fetcher
 
-import { XrplRpcClient, formatUtc, formatEt } from "../../shared/index.js";
+import { XrplRpcClient, formatUtc, formatEt, decimalIsPositive } from "../../shared/index.js";
 import {
   decodeCredentialObject,
   decodeMptIssuanceObject,
@@ -167,11 +167,20 @@ export async function fetchComplianceExport({
       for (const line of lineRes.lines || []) {
         // Keep positive holdings, plus any frozen line even at a zero balance.
         const frozenLine = Boolean(line.freeze || line.freeze_peer || line.deep_freeze || line.deep_freeze_peer);
-        if (!(Number(line.balance) > 0) && !frozenLine) continue;
+        let positiveBalance = false;
+        try {
+          positiveBalance = decimalIsPositive(line.balance ?? "0");
+        } catch {
+          throw new Error(
+            "Invalid decimal amount: " + line.balance + " on trust line " + (line.account || "") + "/" + (line.currency || "")
+          );
+        }
+        if (!positiveBalance && !frozenLine) continue;
         const caps = await capsFor(line.account, rpc);
         holdings.push(decodeTrustLineHolding(line, account, lineRes.ledger_index ?? pinnedLedger, caps));
       }
-    } catch {
+    } catch (err) {
+      if (String(err?.message || err).startsWith("Invalid decimal amount")) throw err;
       // Holdings freeze flags are best-effort if account_lines is unavailable.
     }
 

@@ -37,7 +37,7 @@ npm install
 npm test
 ```
 
-`npm test` currently reports 65 tests: 64 passed and 1 skipped when the local `veraPDF` binary is not installed. See [TEST-RESULTS.md](./TEST-RESULTS.md).
+`npm test` currently reports 80 tests: 79 passed and 1 skipped when the local `veraPDF` binary is not installed. See [TEST-RESULTS.md](./TEST-RESULTS.md).
 
 ---
 
@@ -57,6 +57,8 @@ Supported receipt types:
 `transactions.csv` includes `receipt_type`, `parent_batch_id` (`meta.ParentBatchID`), and freeze columns `frozen`, `freeze_type`, and `clawback_enabled`. At export time the tool checks current trust-line freeze and deep-freeze flags, issuer `GlobalFreeze`, MPT lock (`lsfMPTLocked`), and whether the issuer has clawback enabled (`lsfAllowTrustLineClawback` or MPT `lsfMPTCanClawback`). Warnings are also written to `freeze-warnings.json`. The exporter accepts `account_tx` rows (`meta` + `tx`), API v2 `tx_json`, and expanded ledger rows that name metadata `metaData`.
 
 A later clawback is netted against a matched invoice. The invoice status becomes `clawed_back` instead of `exact_match`, and the original payment row stays in the audit trail.
+
+IOU and MPT amounts are parsed with exact decimal arithmetic, including XRPL scientific notation such as `1000000000000000e3`. CSV and JSON outputs write plain decimal strings with no exponent and no 9-decimal truncation, so values with 12–16 significant digits stay intact. XRP drop conversion is unchanged. Invalid amount strings fail with an error that names the transaction hash.
 
 On Mainnet, RLUSD invoice matching still requires issuer `rMxCKbEDwqr76QuheSUMdEGf4B9xJ8m5De`. A wrong or missing issuer is recorded as `issuer_mismatch` on every receipt path.
 

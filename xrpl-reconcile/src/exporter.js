@@ -11,6 +11,10 @@ import {
   dropsToXrpString,
   extractDeliveredAmount,
   parseAmount,
+  subtractDecimal,
+  absDecimal,
+  formatDecimal,
+  decimalIsZero,
   issuerCapabilities,
   trustLineFreezeState,
   mptFreezeState,
@@ -219,14 +223,12 @@ function clawbackAmountRaw(tx, meta, holder) {
       const fields = node.FinalFields || {};
       const prev = node.PreviousFields || {};
       if (!prev.Balance || fields.Balance === undefined) continue;
-      const before = Number(prev.Balance.value);
-      const after = Number(fields.Balance.value);
-      const delta = Math.abs(before - after);
-      if (delta > 0) {
+      const delta = absDecimal(subtractDecimal(prev.Balance.value, fields.Balance.value));
+      if (!decimalIsZero(delta)) {
         return {
           currency: tx.Amount?.currency || tx.Asset?.currency,
           issuer: tx.Account,
-          value: String(delta),
+          value: formatDecimal(delta),
         };
       }
     }
@@ -543,22 +545,30 @@ export function normalizePaymentEntry(entry, targetAccount) {
   const memos = decodeMemos(tx.Memos);
   const common = { hash, ledgerIndex, dateObj, memos };
 
-  switch (tx.TransactionType) {
-    case "Payment":
-      return normalizePaymentReceipt(tx, meta, targetAccount, common);
-    case "CheckCash":
-      return normalizeCheckCashReceipt(tx, meta, targetAccount, common);
-    case "EscrowFinish":
-      return normalizeEscrowReceipt(tx, meta, targetAccount, common, "EscrowFinish");
-    case "EscrowCancel":
-      return normalizeEscrowReceipt(tx, meta, targetAccount, common, "EscrowCancel");
-    case "PaymentChannelClaim":
-      return normalizePaymentChannelClaimReceipt(tx, meta, targetAccount, common);
-    case "Clawback":
-    case "AMMClawback":
-      return normalizeClawbackReceipt(tx, meta, targetAccount, common);
-    default:
-      return null;
+  try {
+    switch (tx.TransactionType) {
+      case "Payment":
+        return normalizePaymentReceipt(tx, meta, targetAccount, common);
+      case "CheckCash":
+        return normalizeCheckCashReceipt(tx, meta, targetAccount, common);
+      case "EscrowFinish":
+        return normalizeEscrowReceipt(tx, meta, targetAccount, common, "EscrowFinish");
+      case "EscrowCancel":
+        return normalizeEscrowReceipt(tx, meta, targetAccount, common, "EscrowCancel");
+      case "PaymentChannelClaim":
+        return normalizePaymentChannelClaimReceipt(tx, meta, targetAccount, common);
+      case "Clawback":
+      case "AMMClawback":
+        return normalizeClawbackReceipt(tx, meta, targetAccount, common);
+      default:
+        return null;
+    }
+  } catch (err) {
+    const message = String(err?.message || err);
+    if (message.startsWith("Invalid decimal amount") && hash && !message.includes(" in transaction ")) {
+      throw new Error(message + " in transaction " + hash);
+    }
+    throw err;
   }
 }
 

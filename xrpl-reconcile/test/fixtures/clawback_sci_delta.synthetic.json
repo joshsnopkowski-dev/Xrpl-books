@@ -1,0 +1,49 @@
+{
+  "_fixture_note": "SYNTHETIC fixture. Trust-line Clawback with XRPL scientific-notation RippleState balances: PreviousFields 1000000000000000e-1 (100000000000000) and FinalFields 999999999999999e-1 (99999999999999.9). Exact clawed amount is 0.1. JS Number()/String() would emit exponent text or float drift.",
+  "Account": "rIssuerSciDelta111111111111111111",
+  "Amount": {
+    "currency": "USD",
+    "issuer": "rHolderSciDelta111111111111111111",
+    "value": "1e-7"
+  },
+  "Fee": "12",
+  "Sequence": 1,
+  "TransactionType": "Clawback",
+  "date": 852076800,
+  "hash": "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+  "ledger_index": 109362201,
+  "meta": {
+    "AffectedNodes": [
+      {
+        "ModifiedNode": {
+          "FinalFields": {
+            "Balance": {
+              "currency": "USD",
+              "issuer": "rrrrrrrrrrrrrrrrrrrrBZbvji",
+              "value": "999999999999999e-1"
+            },
+            "HighLimit": {
+              "currency": "USD",
+              "issuer": "rIssuerSciDelta111111111111111111",
+              "value": "0"
+            },
+            "LowLimit": {
+              "currency": "USD",
+              "issuer": "rHolderSciDelta111111111111111111",
+              "value": "0"
+            }
+          },
+          "LedgerEntryType": "RippleState",
+          "PreviousFields": {
+            "Balance": {
+              "currency": "USD",
+              "issuer": "rrrrrrrrrrrrrrrrrrrrBZbvji",
+              "value": "1000000000000000e-1"
+            }
+          }
+        }
+      }
+    ],
+    "TransactionResult": "tesSUCCESS"
+  }
+}
