@@ -1,6 +1,7 @@
 // MIT License — Shared XRPL currency & delivered_amount parsing utilities
 
 import { decodeHexUtf8 } from "./hex.js";
+import { normalizeDecimalString } from "./decimal.js";
 
 export const RLUSD_CURRENCY_HEX = "524C555344000000000000000000000000000000";
 export const DROPS_PER_XRP = 1_000_000n;
@@ -91,7 +92,7 @@ export function parseAmount(raw) {
         currency: `MPT:${raw.mpt_issuance_id}`,
         currency_raw: raw.mpt_issuance_id,
         issuer: "",
-        value: String(raw.value ?? "0"),
+        value: normalizeDecimalString(raw.value ?? "0"),
         kind: "mpt",
       };
     }
@@ -100,7 +101,7 @@ export function parseAmount(raw) {
       currency: decodeCurrencyCode(rawCode),
       currency_raw: rawCode,
       issuer: String(raw.issuer || ""),
-      value: String(raw.value ?? "0"),
+      value: normalizeDecimalString(raw.value ?? "0"),
       kind: "iou",
     };
   }

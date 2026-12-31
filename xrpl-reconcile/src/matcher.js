@@ -1,33 +1,28 @@
 // MIT License — Module 1: Invoice-to-XRPL payment reconciliation engine
 
 import crypto from "node:crypto";
-import { decodeCurrencyCode } from "../../shared/index.js";
+import {
+  decodeCurrencyCode,
+  parseDecimal,
+  formatDecimal,
+  addDecimal,
+  subtractDecimal,
+  compareDecimal,
+  absDecimal,
+} from "../../shared/index.js";
 
-const SCALE = 1_000_000_000n;
+const ZERO = parseDecimal("0");
 
 /** Official Ripple RLUSD issuer on XRPL Mainnet. */
 export const RLUSD_MAINNET_ISSUER = "rMxCKbEDwqr76QuheSUMdEGf4B9xJ8m5De";
 
-function decimalToScaled(val) {
-  const s = String(val ?? "0").trim();
-  if (!/^-?\d+(\.\d+)?$/.test(s)) {
-    throw new Error("Invalid decimal amount: " + val);
+function amountDecimal(val, txHash) {
+  try {
+    return parseDecimal(val ?? "0");
+  } catch {
+    const suffix = txHash ? " in transaction " + txHash : "";
+    throw new Error("Invalid decimal amount: " + val + suffix);
   }
-  const neg = s.startsWith("-");
-  const [w, f = ""] = (neg ? s.slice(1) : s).split(".");
-  const fracPadded = (f + "000000000").slice(0, 9);
-  const abs = BigInt(w) * SCALE + BigInt(fracPadded);
-  return neg ? -abs : abs;
-}
-
-function scaledToDecimal(scaled) {
-  const neg = scaled < 0n;
-  const abs = neg ? -scaled : scaled;
-  const w = abs / SCALE;
-  const f = abs % SCALE;
-  if (f === 0n) return (neg ? "-" : "") + w.toString();
-  const fracStr = f.toString().padStart(9, "0").replace(/0+$/, "");
-  return (neg ? "-" : "") + w.toString() + "." + fracStr;
 }
 
 /**
@@ -60,15 +55,15 @@ function resolveExpectedIssuer(rawIssuer, currency, network) {
 }
 
 function issuerFieldsForRow({ expected_issuer, validPayments, mismatchPayments }) {
-  const mismatchScaled = mismatchPayments.reduce(
-    (acc, p) => acc + decimalToScaled(p.delivered_amount),
-    0n
+  const mismatchTotal = mismatchPayments.reduce(
+    (acc, p) => addDecimal(acc, amountDecimal(p.delivered_amount, p.tx_hash)),
+    ZERO
   );
   return {
     expected_issuer,
     issuer: uniqueIssuers(validPayments) || uniqueIssuers(mismatchPayments),
     issuer_mismatch_count: mismatchPayments.length,
-    issuer_mismatch_amount: scaledToDecimal(mismatchScaled),
+    issuer_mismatch_amount: formatDecimal(mismatchTotal),
     issuer_mismatch_tx_hashes: mismatchPayments.map((p) => p.tx_hash).join("; "),
     issuer_mismatch_payments: mismatchPayments,
   };
@@ -131,7 +126,7 @@ export function reconcilePayments(payments, invoices, options = {}) {
       invoice_id,
       customer,
       expected_amount,
-      expected_scaled: decimalToScaled(expected_amount),
+      expected_decimal: amountDecimal(expected_amount),
       currency,
       destination_tag,
       invoice_hash: explicitHash || computedHash,
@@ -230,9 +225,9 @@ export function reconcilePayments(payments, invoices, options = {}) {
     const pCount = inv.matched_payments.length;
     const mismatchCount = inv.issuer_mismatch_payments.length;
     issuerMismatchPaymentTotal += mismatchCount;
-    const grossScaled = inv.matched_payments.reduce(
-      (acc, p) => acc + decimalToScaled(p.delivered_amount),
-      0n
+    const grossDecimal = inv.matched_payments.reduce(
+      (acc, p) => addDecimal(acc, amountDecimal(p.delivered_amount, p.tx_hash)),
+      ZERO
     );
     const minLedger = inv.matched_payments.reduce((min, p) => {
       const n = Number(p.ledger_index || 0);
@@ -248,12 +243,12 @@ export function reconcilePayments(payments, invoices, options = {}) {
         matchedClawbacks.push(c);
       }
     }
-    const clawbackScaled = matchedClawbacks.reduce(
-      (acc, c) => acc + decimalToScaled(String(c.delivered_amount || "0").replace(/^-/, "")),
-      0n
+    const clawbackDecimal = matchedClawbacks.reduce(
+      (acc, c) => addDecimal(acc, absDecimal(amountDecimal(c.delivered_amount || "0", c.tx_hash))),
+      ZERO
     );
-    const receivedScaled = grossScaled - clawbackScaled;
-    const deltaScaled = receivedScaled - inv.expected_scaled;
+    const receivedDecimal = subtractDecimal(grossDecimal, clawbackDecimal);
+    const deltaDecimal = subtractDecimal(receivedDecimal, inv.expected_decimal);
 
     let status;
     const notes = [];
@@ -269,21 +264,21 @@ export function reconcilePayments(payments, invoices, options = {}) {
     } else if (matchedClawbacks.length > 0) {
       status = "clawed_back";
       notes.push("clawback_netted (" + matchedClawbacks.length + ")");
-      notes.push("gross_received_" + scaledToDecimal(grossScaled) + "_" + inv.currency);
-    } else if (deltaScaled === 0n) {
+      notes.push("gross_received_" + formatDecimal(grossDecimal) + "_" + inv.currency);
+    } else if (compareDecimal(deltaDecimal, ZERO) === 0) {
       status = "exact_match";
-    } else if (deltaScaled < 0n) {
+    } else if (compareDecimal(deltaDecimal, ZERO) < 0) {
       status = "underpaid";
-      notes.push("short_by_" + scaledToDecimal(-deltaScaled) + "_" + inv.currency);
+      notes.push("short_by_" + formatDecimal(absDecimal(deltaDecimal)) + "_" + inv.currency);
     } else {
       status = "overpaid";
-      notes.push("over_by_" + scaledToDecimal(deltaScaled) + "_" + inv.currency);
+      notes.push("over_by_" + formatDecimal(deltaDecimal) + "_" + inv.currency);
     }
 
     if (pCount > 1) {
       notes.push("multiple_payments (" + pCount + ")");
       const exactDupes = inv.matched_payments.filter(
-        (p) => decimalToScaled(p.delivered_amount) === inv.expected_scaled
+        (p) => compareDecimal(amountDecimal(p.delivered_amount, p.tx_hash), inv.expected_decimal) === 0
       );
       if (exactDupes.length > 1) {
         notes.push("duplicate_payment_warning");
@@ -303,8 +298,8 @@ export function reconcilePayments(payments, invoices, options = {}) {
       due_date: inv.due_date,
       currency: inv.currency,
       expected_amount: inv.expected_amount,
-      received_amount: scaledToDecimal(receivedScaled),
-      delta: scaledToDecimal(deltaScaled),
+      received_amount: formatDecimal(receivedDecimal),
+      delta: formatDecimal(deltaDecimal),
       destination_tag: inv.destination_tag,
       invoice_hash: inv.invoice_hash,
       payment_count: pCount,
@@ -313,7 +308,7 @@ export function reconcilePayments(payments, invoices, options = {}) {
       notes: notes.join("; "),
       payments: inv.matched_payments,
       clawbacks: matchedClawbacks,
-      clawback_amount: scaledToDecimal(clawbackScaled),
+      clawback_amount: formatDecimal(clawbackDecimal),
       clawback_tx_hashes: matchedClawbacks.map((c) => c.tx_hash).join("; "),
       ...issuerFieldsForRow({
         expected_issuer: inv.expected_issuer,
@@ -333,8 +328,8 @@ export function reconcilePayments(payments, invoices, options = {}) {
       due_date: "",
       currency: p.currency,
       expected_amount: "0",
-      received_amount: p.delivered_amount,
-      delta: p.delivered_amount,
+      received_amount: formatDecimal(amountDecimal(p.delivered_amount, p.tx_hash)),
+      delta: formatDecimal(amountDecimal(p.delivered_amount, p.tx_hash)),
       destination_tag: p.destination_tag,
       invoice_hash: p.invoice_id,
       payment_count: 1,

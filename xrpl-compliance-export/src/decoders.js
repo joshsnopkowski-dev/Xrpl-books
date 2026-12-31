@@ -8,6 +8,7 @@ import {
   parseAmount,
   dropsToXrpString,
   decodeCurrencyCode,
+  normalizeDecimalString,
   issuerCapabilities,
   trustLineFreezeState,
   rippleStateFreezeState,
@@ -132,7 +133,7 @@ export function decodeTrustLineHolding(line, holder, ledgerIndex, issuerCaps = {
     issuer: line.account || "",
     currency: decodeCurrencyCode(line.currency || ""),
     currency_raw: line.currency || "",
-    balance: String(line.balance ?? "0"),
+    balance: normalizeDecimalString(line.balance ?? "0"),
     frozen: freeze.frozen,
     freeze_type: freeze.freeze_type,
     clawback_enabled: freeze.clawback_enabled,
@@ -153,7 +154,7 @@ export function decodeRippleStateHolding(obj, holder, ledgerIndex, issuerCaps = 
     issuer,
     currency: decodeCurrencyCode(obj.Balance?.currency || obj.LowLimit?.currency || ""),
     currency_raw: obj.Balance?.currency || "",
-    balance: String(obj.Balance?.value ?? "0"),
+    balance: normalizeDecimalString(obj.Balance?.value ?? "0"),
     frozen: freeze.frozen,
     freeze_type: freeze.freeze_type,
     clawback_enabled: freeze.clawback_enabled,
@@ -204,7 +205,7 @@ function amountFields(raw) {
 
 export function decodeEscrowObject(obj, ledgerIndex) {
   const amt = amountFields(obj.Amount);
-  const lockedAmount = obj.LockedAmount !== undefined ? String(obj.LockedAmount) : amt.amount;
+  const lockedAmount = obj.LockedAmount !== undefined ? normalizeDecimalString(obj.LockedAmount) : amt.amount;
   return {
     object_type: "Escrow",
     ledger_object_id: obj.index || "",
