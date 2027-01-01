@@ -37,7 +37,7 @@ npm install
 npm test
 ```
 
-`npm test` currently reports 80 tests: 79 passed and 1 skipped when the local `veraPDF` binary is not installed. See [TEST-RESULTS.md](./TEST-RESULTS.md).
+`npm test` currently reports 90 tests: 89 passed and 1 skipped when the local `veraPDF` binary is not installed. See [TEST-RESULTS.md](./TEST-RESULTS.md).
 
 ---
 
@@ -52,6 +52,7 @@ Supported receipt types:
 - **EscrowCreate:** not exported as income
 - **EscrowCancel:** refund back to the original sender; not treated as invoice income
 - **PaymentChannelClaim:** receipt is the increase in the channel `Balance`; close-only or renew-only claims are not receipts
+- **AccountDelete:** successful deletes are XRP receipts with `receipt_type` `account_delete`. Amount comes from `meta.delivered_amount` (the string `unavailable` is treated like a Payment). If `delivered_amount` is absent, the exporter uses the destination AccountRoot Balance increase, then the deleted AccountRoot previous Balance minus Fee. DestinationTag, SourceTag, memos, and the owner-reserve-increment fee are kept. Incoming sweeps can match an XRP invoice by DestinationTag; they never satisfy a non-XRP invoice. Failed deletes (`tec*`) follow the existing failed-row path: delivered `0`, exported only when `includeFailed` is true
 - **Clawback / AMMClawback:** recorded as negative adjustments with `receipt_type` `clawback` when the exported account is the holder whose issued tokens were clawed back
 
 `transactions.csv` includes `receipt_type`, `parent_batch_id` (`meta.ParentBatchID`), and freeze columns `frozen`, `freeze_type`, and `clawback_enabled`. At export time the tool checks current trust-line freeze and deep-freeze flags, issuer `GlobalFreeze`, MPT lock (`lsfMPTLocked`), and whether the issuer has clawback enabled (`lsfAllowTrustLineClawback` or MPT `lsfMPTCanClawback`). Warnings are also written to `freeze-warnings.json`. The exporter accepts `account_tx` rows (`meta` + `tx`), API v2 `tx_json`, and expanded ledger rows that name metadata `metaData`.

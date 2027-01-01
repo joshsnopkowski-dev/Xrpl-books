@@ -1,0 +1,42 @@
+{
+  "Account": "r4utgvKrC9F3AZjy6uFBW9jNieXQ6HYnnT",
+  "Destination": "rPW7aWy8BuyNPHapx9Dh5Ufq6xBd6B8Bzt",
+  "Fee": "200000",
+  "LastLedgerSequence": 96719998,
+  "Sequence": 96719520,
+  "SigningPubKey": "EDA2DA18FF7A740F11FE212EA5E92495D3607AA76D49860A530C552359BFA5842F",
+  "TransactionType": "AccountDelete",
+  "TxnSignature": "80D2ADE9957A46C82362E60330149B56618D4124D8C0E94B4AAAF3078B4E14E9CB72919AD268B647F7D66490FAADD6EA1B87C590FD22DF6C64EF992D0C73C204",
+  "hash": "07EBEEFFA2971BF18713378C5DD3BBC0F72EBB82CE5D503FE9CCDBDE7392644A",
+  "ctid": "C5C3D46C003D0000",
+  "meta": {
+    "AffectedNodes": [
+      {
+        "ModifiedNode": {
+          "FinalFields": {
+            "Account": "r4utgvKrC9F3AZjy6uFBW9jNieXQ6HYnnT",
+            "Balance": "62799901",
+            "Flags": 0,
+            "OwnerCount": 1,
+            "Sequence": 96719521
+          },
+          "LedgerEntryType": "AccountRoot",
+          "LedgerIndex": "CC535EAD7B600ED9E59CA9149779EF90270DDA2CE5097FBB648FCF31DF633756",
+          "PreviousFields": {
+            "Balance": "62999901",
+            "Sequence": 96719520
+          },
+          "PreviousTxnID": "5A14FD9AC531C1EF908256624BBA4F4AD6321BD4CD99C056F0841A4E1FF4872E",
+          "PreviousTxnLgrSeq": 96719523
+        }
+      }
+    ],
+    "TransactionIndex": 61,
+    "TransactionResult": "tecHAS_OBLIGATIONS"
+  },
+  "validated": true,
+  "date": 802897541,
+  "ledger_index": 96719980,
+  "inLedger": 96719980,
+  "status": "success"
+}

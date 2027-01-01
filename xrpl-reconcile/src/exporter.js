@@ -1,4 +1,4 @@
-// MIT License — Module 1: XRPL receipt exporter with Payment, CheckCash, Escrow, and PayChannel support
+// MIT License — Module 1: XRPL receipt exporter with Payment, CheckCash, Escrow, PayChannel, and AccountDelete support
 
 import {
   XrplRpcClient,
@@ -61,6 +61,7 @@ const RECEIPT_TYPES = new Set([
   "PaymentChannelClaim",
   "Clawback",
   "AMMClawback",
+  "AccountDelete",
 ]);
 
 /**
@@ -91,6 +92,69 @@ function findLedgerNode(meta, entryType, kinds = ["DeletedNode", "ModifiedNode",
       if (node && node.LedgerEntryType === entryType) {
         return { kind, node, fields: node.FinalFields || node.NewFields || {} };
       }
+    }
+  }
+  return null;
+}
+
+function findAccountRootNode(meta, account) {
+  if (!account) return null;
+  const nodes = Array.isArray(meta?.AffectedNodes) ? meta.AffectedNodes : [];
+  for (const kind of ["ModifiedNode", "CreatedNode", "DeletedNode"]) {
+    for (const wrapper of nodes) {
+      const node = wrapper?.[kind];
+      if (!node || node.LedgerEntryType !== "AccountRoot") continue;
+      const fields = node.FinalFields || node.NewFields || {};
+      if (fields.Account === account) return { kind, node, fields };
+    }
+  }
+  return null;
+}
+
+function dropsOrNull(value) {
+  if (value === undefined || value === null || value === "") return null;
+  try {
+    return BigInt(String(value));
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * When AccountDelete metadata omits delivered_amount, recover the XRP the
+ * destination actually received from AffectedNodes.
+ *
+ * Prefer the destination AccountRoot Balance increase (ModifiedNode) or the
+ * created destination Balance (CreatedNode). That delta is the delivered
+ * amount. The deleted AccountRoot Balance change also includes the
+ * AccountDelete fee, so it is only a fallback: previous Balance minus Fee.
+ */
+function accountDeleteFallbackDrops(tx, meta) {
+  const destination = tx.Destination || "";
+  const destRoot = findAccountRootNode(meta, destination);
+  if (destRoot) {
+    if (destRoot.kind === "ModifiedNode") {
+      const next = dropsOrNull(destRoot.fields.Balance);
+      const prev = dropsOrNull(destRoot.node.PreviousFields?.Balance);
+      if (next !== null && prev !== null && next >= prev) {
+        return (next - prev).toString();
+      }
+    } else if (destRoot.kind === "CreatedNode") {
+      const created = dropsOrNull(destRoot.fields.Balance);
+      if (created !== null) return created.toString();
+    }
+  }
+
+  const deleted = findAccountRootNode(meta, tx.Account || "");
+  if (deleted?.kind === "DeletedNode") {
+    const previous = dropsOrNull(deleted.node.PreviousFields?.Balance ?? deleted.fields.Balance);
+    const fee = dropsOrNull(tx.Fee) ?? 0n;
+    if (previous !== null && previous >= fee) {
+      // DeletedNode FinalFields.Balance is 0 after a successful delete, so the
+      // pre-delete Balance lives in PreviousFields. Subtract Fee because the
+      // deleted account paid the owner-reserve-increment fee from that Balance.
+      const remaining = previous - fee;
+      return remaining.toString();
     }
   }
   return null;
@@ -510,6 +574,48 @@ function channelDeliveredIncrement(meta) {
   return { channel, incrementDrops, fields };
 }
 
+function normalizeAccountDeleteReceipt(tx, meta, targetAccount, common) {
+  const src = tx.Account || "";
+  const dst = tx.Destination || "";
+  const { direction, counterparty } = directionFor(targetAccount, src, dst);
+  const failed = meta.TransactionResult && meta.TransactionResult !== "tesSUCCESS";
+  let delivered;
+  if (failed) {
+    delivered = deliveredFromParsed(parseAmount("0"), { failed: true });
+  } else {
+    const rawDelivered = meta.delivered_amount ?? meta.DeliveredAmount;
+    if (rawDelivered === "unavailable") {
+      delivered = deliveredFromParsed(parseAmount(null), { unavailable: true });
+      delivered.currency = "XRP";
+      delivered.currency_raw = "XRP";
+    } else if (rawDelivered !== undefined && rawDelivered !== null) {
+      delivered = deliveredFromParsed(parseAmount(rawDelivered));
+    } else {
+      const fallbackDrops = accountDeleteFallbackDrops(tx, meta);
+      if (fallbackDrops === null) {
+        delivered = deliveredFromParsed(parseAmount(null), { unavailable: true });
+        delivered.currency = "XRP";
+        delivered.currency_raw = "XRP";
+      } else {
+        delivered = deliveredFromParsed(parseAmount(fallbackDrops));
+      }
+    }
+  }
+  return baseRow({
+    ...common,
+    targetAccount,
+    direction,
+    counterparty,
+    receiptType: "account_delete",
+    delivered,
+    tx,
+    meta,
+    destinationTag: tagString(tx.DestinationTag),
+    sourceTag: tagString(tx.SourceTag),
+    invoiceId: "",
+  });
+}
+
 function normalizePaymentChannelClaimReceipt(tx, meta, targetAccount, common) {
   const { channel, incrementDrops, fields } = channelDeliveredIncrement(meta);
   if (!channel) return null;
@@ -560,6 +666,8 @@ export function normalizePaymentEntry(entry, targetAccount) {
       case "Clawback":
       case "AMMClawback":
         return normalizeClawbackReceipt(tx, meta, targetAccount, common);
+      case "AccountDelete":
+        return normalizeAccountDeleteReceipt(tx, meta, targetAccount, common);
       default:
         return null;
     }

@@ -130,7 +130,7 @@
     <div class="container narrow guide-wide">
       <p class="breadcrumb"><a href="/">XRPL Books</a> / RLUSD &amp; XRP reconciliation CSV</p>
       <h1>RLUSD &amp; XRP reconciliation CSV: DestinationTag, SourceTag, InvoiceID and decoded Memos</h1>
-      <p class="lead"><code>xrpl-reconcile</code> is the open-source (MIT) XRPL Books command-line tool that exports XRPL receipts to CSV and matches incoming receipts to an invoice list. It keeps the fields that standard CSV exports often omit: <strong>DestinationTag</strong>, <strong>SourceTag</strong>, <strong>InvoiceID</strong>, and <strong>Memos</strong> decoded as UTF-8 plus raw hex. Payment and CheckCash amounts come from <code>meta.delivered_amount</code>. EscrowFinish uses the deleted Escrow Amount. PaymentChannelClaim uses the increase in channel Balance.</p>
+      <p class="lead"><code>xrpl-reconcile</code> is the open-source (MIT) XRPL Books command-line tool that exports XRPL receipts to CSV and matches incoming receipts to an invoice list. It keeps the fields that standard CSV exports often omit: <strong>DestinationTag</strong>, <strong>SourceTag</strong>, <strong>InvoiceID</strong>, and <strong>Memos</strong> decoded as UTF-8 plus raw hex. Payment, CheckCash, and AccountDelete amounts come from <code>meta.delivered_amount</code>. EscrowFinish uses the deleted Escrow Amount. PaymentChannelClaim uses the increase in channel Balance.</p>
       <p>Source code: <a href="https://github.com/joshsnopkowski-dev/Xrpl-books" target="_blank" rel="noopener noreferrer">xrpl-reconcile on GitHub<span class="sr-only"> (opens in a new tab)</span></a> · <a href="/">Back to XRPL Books home</a></p>
 
       <h2>Transactions CSV columns</h2>
@@ -138,7 +138,7 @@
       <ul>
         <li><code>tx_hash</code>, <code>ledger_index</code>, <code>timestamp_utc</code> and <code>timestamp_et</code></li>
         <li><code>direction</code> (incoming, outgoing or self), <code>account</code> and <code>counterparty</code></li>
-        <li><code>receipt_type</code> (Payment, CheckCash, EscrowFinish, EscrowCancel, PaymentChannelClaim or clawback)</li>
+        <li><code>receipt_type</code> (Payment, CheckCash, EscrowFinish, EscrowCancel, PaymentChannelClaim, account_delete, or clawback)</li>
         <li><code>currency</code> (for example XRP or RLUSD), <code>issuer</code>, and <code>delivered_amount</code></li>
         <li><code>fee_xrp</code> and <code>tx_result</code></li>
         <li><code>destination_tag</code>, <code>source_tag</code>, <code>invoice_id</code> and <code>parent_batch_id</code></li>

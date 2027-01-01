@@ -1,8 +1,8 @@
 # XRPL Books — Verification & Test Results
 
-**Suite run:** Thursday, Dec 31, 2026 (UTC)
+**Suite run:** Friday, Jan 1, 2027 (UTC)
 **Command:** `npm test` on Node v24.24.0
-**Result:** 80 tests, 79 passed, 0 failed, 1 skipped
+**Result:** 90 tests, 89 passed, 0 failed, 1 skipped
 **Skip reason:** the PDF/UA end-to-end case is skipped when the local veraPDF binary is not installed
 **Cost:** $0.00 (public read-only Mainnet/Testnet RPC; no paid services)
 **Publishing / External Accounts:** None
@@ -16,16 +16,18 @@ The Dec 21, 2026 Testnet sample files remain the historical sample outputs. They
 | Suite / Module | Tests Run | Passed | Failed | Skipped | Notes |
 |---|---:|---:|---:|---:|---|
 | `shared/` (RPC, time, hex, currency, decimal, CSV) | 15 | **15** | 0 | 0 | Unit tests, including exact IOU decimal parse/format and `--from`/`--to` period parsing |
-| Module 1: `xrpl-reconcile` | 51 | **51** | 0 | 0 | Unit + live Testnet export + offline Mainnet fixtures, including clawback, freeze, period cutoffs, and IOU precision |
+| Module 1: `xrpl-reconcile` | 61 | **61** | 0 | 0 | Unit + live Testnet export + offline Mainnet fixtures, including clawback, freeze, period cutoffs, IOU precision, and AccountDelete receipts |
 | Module 2: `pdfua-x402-api` | 2 | **1** | 0 | 1 | Payment-only source check passed; E2E skipped without veraPDF |
 | Module 3: `xrpl-compliance-export` | 12 | **12** | 0 | 0 | Unit + live Testnet/Mainnet + locked-balance and freeze/clawback holdings fixtures |
-| **Total** | **80** | **79** | **0** | **1** | **79 passed, 1 skipped** |
+| **Total** | **90** | **89** | **0** | **1** | **89 passed, 1 skipped** |
 
 ---
 
 ## Module 1 — `xrpl-reconcile`
 
-Receipt export covers successful `Payment`, `CheckCash`, `EscrowFinish`, `EscrowCancel` (refund to the original sender), and `PaymentChannelClaim` rows whose channel `Balance` increased. `EscrowCreate` is not exported as income. Close-only or renew-only channel claims are not receipts.
+Receipt export covers successful `Payment`, `CheckCash`, `EscrowFinish`, `EscrowCancel` (refund to the original sender), `PaymentChannelClaim` rows whose channel `Balance` increased, and successful `AccountDelete` XRP sweeps (`receipt_type` `account_delete`). `EscrowCreate` is not exported as income. Close-only or renew-only channel claims are not receipts.
+
+A successful AccountDelete uses `meta.delivered_amount`. If that field is absent, the exporter uses the destination AccountRoot Balance increase; if that node is missing, it uses the deleted AccountRoot previous Balance minus Fee. Incoming AccountDelete rows match XRP invoices by DestinationTag the same way Payments do, and they do not match non-XRP invoices. Failed AccountDelete rows (`tecHAS_OBLIGATIONS` and other `tec*` results) export with delivered `0` when `includeFailed` is true.
 
 `Clawback` and `AMMClawback` rows are exported as negative adjustments with `receipt_type` `clawback`. A clawback netted against a matched invoice changes the status to `clawed_back` and keeps the original payment hash for the audit trail.
 
@@ -48,6 +50,11 @@ Mainnet RLUSD invoice matching still requires issuer `rMxCKbEDwqr76QuheSUMdEGf4B
 - Payment `035A27AB14A31FDCDE1EEF289A8C139CCEECBD827C7FC4AC4ABCF21B939C0211`: delivered `203870000` drops
 
 Days 7–8 did not record an EscrowCancel or PaymentChannelClaim hash. Those paths use later live Mainnet hashes saved as fixtures: EscrowCancel `A7F919386B2ED096440D6C4E0425EF63FC264453B0A70A86D7F9739037ABF301`, PaymentChannelClaim `6DBAAA0621C9D464AF6FB7E9A7C12BBE45A5A8D8274FD037B69C42CA33B8267B`, close-only claim `E271B1200BB3796D5F96685A4231073AFB8E773BF31A7D06432F691BFD3D0AE6`.
+
+AccountDelete fixtures were fetched once from public Mainnet JSON-RPC (`https://s1.ripple.com:51234/`) on Jan 1, 2027:
+
+- AccountDelete `1AF19BF9717DA0B05A3BFC5007873E7743BA54C0311CCCCC60776AAEAC5C4635` (ledger 75728627, 2022-11-13T15:26:51Z): destination `rf1BiGeXwwQoi8Z2ueFYTEXSwuJYfV2Jpn` received `12.665795` XRP with DestinationTag `111100`; fee `2` XRP. Saved as API v1, API v2, and `account_tx` shapes.
+- Failed AccountDelete `07EBEEFFA2971BF18713378C5DD3BBC0F72EBB82CE5D503FE9CCDBDE7392644A` (ledger 96719980): `tecHAS_OBLIGATIONS`, delivered `0`.
 
 ### Freeze and clawback fixtures verified on live Mainnet JSON
 
@@ -106,3 +113,4 @@ Live Testnet objects from the Dec 21 sample are unchanged: issuer `rhcS3u4iwzTTK
 - Dec 29, 2026 earlier run: multi-receipt and locked-balance work reported 42 passed and 1 skipped of 43.
 - Dec 29, 2026 freeze/clawback run: 53 passed and 1 skipped of 54.
 - Dec 30, 2026 period-cutoff run: 64 passed and 1 skipped of 65.
+- Dec 31, 2026 IOU precision run: 79 passed and 1 skipped of 80.
