@@ -151,6 +151,7 @@ export function reconcilePayments(payments, invoices, options = {}) {
     // EscrowCancel is a refund to the original sender, not invoice income.
     if (receiptType === "EscrowCancel" || receiptType === "EscrowCreate") return false;
     if (receiptType === "clawback") return false;
+    // account_delete is incoming XRP and matches invoices the same way a Payment does.
     return p.direction === "incoming" && p.tx_result === "tesSUCCESS" && !p.delivered_unavailable;
   });
   const clawbacks = payments.filter(

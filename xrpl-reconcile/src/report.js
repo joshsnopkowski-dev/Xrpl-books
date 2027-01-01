@@ -54,7 +54,10 @@ export function buildProofOfPaymentMarkdown({ account, network, reconciliation, 
 
   for (const row of reconciliation.rows) {
     const proofLinks = (row.payments || [])
-      .map((p) => "[" + BT + p.tx_hash.slice(0, 12) + "..." + BT + "](" + explorerBase + p.tx_hash + ") (L" + p.ledger_index + ")")
+      .map((p) => {
+        const receiptType = p.receipt_type || "Payment";
+        return "[" + BT + p.tx_hash.slice(0, 12) + "..." + BT + "](" + explorerBase + p.tx_hash + ") (L" + p.ledger_index + ", " + receiptType + ")";
+      })
       .join("<br>");
     const mismatchPayments = row.issuer_mismatch_payments || [];
     const mismatchLinks = mismatchPayments

@@ -31,3 +31,7 @@ Fetched once from public XRPL Mainnet JSON-RPC (`tx` with `binary: false`) and s
 | `trustset_limit_sci.v2.json` | `4EE9A376F5FD902C79A6B3DA00D86DF88B1558CA1BAA8535A0A4CA986576509D` | Live Mainnet TrustSet; `LimitAmount.value` is `1000000000000000e-1` |
 | `clawback_exact_delta.synthetic.json` | SYNTHETIC | RippleState balances `-1000.1` → `-999.9`; exact clawed amount `0.2` |
 | `clawback_sci_delta.synthetic.json` | SYNTHETIC | RippleState balances in XRPL scientific notation; exact clawed amount `0.1` |
+| `accountdelete.v1.json` | `1AF19BF9717DA0B05A3BFC5007873E7743BA54C0311CCCCC60776AAEAC5C4635` | Live Mainnet AccountDelete, ledger 75728627, 2022-11-13T15:26:51Z; `meta.delivered_amount` `12665795`; DestinationTag `111100`; Fee `2000000`. Fetched from `https://s1.ripple.com:51234/` with `tx` / `binary: false` |
+| `accountdelete.v2.json` | same hash, `api_version: 2` | `tx_json` shape |
+| `accountdelete.account_tx.json` | account_tx for destination `rf1BiGeXwwQoi8Z2ueFYTEXSwuJYfV2Jpn` in ledger 75728627 | `meta` + `tx` shape |
+| `accountdelete_failed.v1.json` | `07EBEEFFA2971BF18713378C5DD3BBC0F72EBB82CE5D503FE9CCDBDE7392644A` | Live Mainnet AccountDelete that failed `tecHAS_OBLIGATIONS` (ledger 96719980); fee `200000` drops; no `delivered_amount` |
