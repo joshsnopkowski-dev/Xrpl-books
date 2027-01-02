@@ -11,10 +11,14 @@ import {
   dropsToXrpString,
   extractDeliveredAmount,
   parseAmount,
+  decodeCurrencyCode,
+  parseDecimal,
   subtractDecimal,
   absDecimal,
   formatDecimal,
   decimalIsZero,
+  decimalIsPositive,
+  compareDecimal,
   issuerCapabilities,
   trustLineFreezeState,
   mptFreezeState,
@@ -43,6 +47,11 @@ export const TRANSACTION_COLUMNS = [
   "clawback_enabled",
   "memo_utf8",
   "memo_hex",
+  // Appended so existing column positions stay stable.
+  "source_currency",
+  "source_issuer",
+  "source_amount",
+  "source_amount_method",
 ];
 
 export const TRANSACTION_NUMERIC_COLUMNS = new Set([
@@ -51,6 +60,7 @@ export const TRANSACTION_NUMERIC_COLUMNS = new Set([
   "fee_xrp",
   "destination_tag",
   "source_tag",
+  "source_amount",
 ]);
 
 const RECEIPT_TYPES = new Set([
@@ -251,6 +261,195 @@ function baseRow({
     clawback_enabled: "",
     memo_utf8: memos.memo_utf8,
     memo_hex: memos.memo_hex,
+    source_currency: "",
+    source_issuer: "",
+    source_amount: "",
+    source_amount_method: "",
+  };
+}
+
+function emptySourceFields() {
+  return {
+    source_currency: "",
+    source_issuer: "",
+    source_amount: "",
+    source_amount_method: "",
+  };
+}
+
+function unavailableSourceFields() {
+  return {
+    source_currency: "",
+    source_issuer: "",
+    source_amount: "UNAVAILABLE",
+    source_amount_method: "unavailable",
+  };
+}
+
+function sourceHintFromTx(tx) {
+  const raw = tx.SendMax ?? tx.Amount ?? tx.DeliverMax ?? null;
+  const parsed = parseAmount(raw);
+  return {
+    source_currency: parsed.currency || "",
+    source_issuer: parsed.issuer || "",
+  };
+}
+
+function rippleStateAccounts(node) {
+  const fields = node.FinalFields || node.NewFields || {};
+  const prev = node.PreviousFields || {};
+  const high = fields.HighLimit?.issuer || prev.HighLimit?.issuer || "";
+  const low = fields.LowLimit?.issuer || prev.LowLimit?.issuer || "";
+  const currency = fields.Balance?.currency || prev.Balance?.currency || fields.HighLimit?.currency || prev.HighLimit?.currency || "";
+  return { fields, prev, high, low, currency };
+}
+
+function iouHolding(balanceValue, account, lowAccount) {
+  const value = formatDecimal(parseDecimal(balanceValue ?? "0"));
+  if (account === lowAccount) return value;
+  if (value === "0") return "0";
+  return value.startsWith("-") ? value.slice(1) : "-" + value;
+}
+
+function collectPaymentSourceDebits(tx, meta, account) {
+  const nodes = meta?.AffectedNodes;
+  if (!Array.isArray(nodes) || !account) {
+    return { missing: true, debits: [] };
+  }
+
+  const debits = [];
+  const root = findAccountRootNode(meta, account);
+  if (root?.kind === "ModifiedNode") {
+    const prev = dropsOrNull(root.node.PreviousFields?.Balance);
+    const next = dropsOrNull(root.fields.Balance);
+    const fee = dropsOrNull(tx.Fee) ?? 0n;
+    if (prev !== null && next !== null) {
+      const spent = prev - next - fee;
+      if (spent > 0n) {
+        debits.push({
+          currency: "XRP",
+          currency_raw: "XRP",
+          issuer: "",
+          amount: dropsToXrpString(spent.toString()),
+        });
+      }
+    }
+  } else if (!root) {
+    // A successful outgoing Payment always touches the sender AccountRoot for the fee.
+    // If that node is missing, metadata is incomplete.
+    return { missing: true, debits: [] };
+  }
+
+  for (const wrapper of nodes) {
+    const deleted = Boolean(wrapper.DeletedNode);
+    const node = wrapper.ModifiedNode || wrapper.DeletedNode || wrapper.CreatedNode;
+    if (!node) continue;
+
+    if (node.LedgerEntryType === "RippleState") {
+      const { fields, prev, high, low, currency } = rippleStateAccounts(node);
+      if (!high || !low || (account !== high && account !== low)) continue;
+      if (account === high && account === low) continue;
+      const prevBalance = prev.Balance?.value ?? (wrapper.CreatedNode ? "0" : fields.Balance?.value);
+      const finalBalance = deleted ? "0" : (fields.Balance?.value ?? prev.Balance?.value);
+      if (prevBalance === undefined || finalBalance === undefined) continue;
+      if (prev.Balance === undefined && !wrapper.CreatedNode && !deleted) continue;
+      const prevHold = iouHolding(prevBalance, account, low);
+      const finalHold = iouHolding(finalBalance, account, low);
+      const debit = subtractDecimal(prevHold, finalHold);
+      if (!decimalIsPositive(formatDecimal(debit))) continue;
+      const issuer = account === high ? low : high;
+      // Issuer sending its own IOU has no self trust line; holder lines are handled below as unavailable.
+      if (account === issuer) continue;
+      debits.push({
+        currency: decodeCurrencyCode(currency) || currency,
+        currency_raw: currency,
+        issuer,
+        amount: formatDecimal(debit),
+      });
+      continue;
+    }
+
+    if (node.LedgerEntryType === "MPToken") {
+      const fields = node.FinalFields || node.NewFields || {};
+      const prev = node.PreviousFields || {};
+      const holder = fields.Account || prev.Account || "";
+      if (holder && holder !== account) continue;
+      const prevAmt = prev.MPTAmount ?? (wrapper.CreatedNode ? "0" : fields.MPTAmount);
+      const finalAmt = deleted ? "0" : (fields.MPTAmount ?? prev.MPTAmount);
+      if (prevAmt === undefined || finalAmt === undefined) continue;
+      if (prev.MPTAmount === undefined && !wrapper.CreatedNode && !deleted) continue;
+      let delta;
+      try {
+        delta = BigInt(String(prevAmt)) - BigInt(String(finalAmt));
+      } catch {
+        continue;
+      }
+      if (delta <= 0n) continue;
+      const issuanceId = fields.MPTokenIssuanceID || prev.MPTokenIssuanceID || tx.Amount?.mpt_issuance_id || tx.SendMax?.mpt_issuance_id || "";
+      debits.push({
+        currency: issuanceId ? "MPT:" + issuanceId : "MPT",
+        currency_raw: issuanceId,
+        issuer: "",
+        amount: formatDecimal(delta.toString()),
+      });
+    }
+  }
+
+  return { missing: false, debits };
+}
+
+function sourceMatchesDelivered(source, delivered) {
+  if (!source || !delivered) return false;
+  if (delivered.delivered_unavailable || delivered.delivered_amount === "UNAVAILABLE") return false;
+  const sourceCur = decodeCurrencyCode(source.currency) || source.currency || "";
+  const deliveredCur = decodeCurrencyCode(delivered.currency) || delivered.currency || "";
+  if (sourceCur !== deliveredCur) return false;
+  if (String(source.issuer || "") !== String(delivered.issuer || "")) return false;
+  try {
+    return compareDecimal(source.amount, delivered.delivered_amount) === 0;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Source-side debit for the exported account on a Payment.
+ * Incoming rows stay blank. Failed tec rows report 0 (only the XRP fee was charged).
+ * Successful outgoing/self rows use metadata balance deltas, never SendMax.
+ */
+function paymentSourceFields(tx, meta, targetAccount, direction, delivered) {
+  if (direction !== "outgoing" && direction !== "self") {
+    return emptySourceFields();
+  }
+
+  const failed = meta?.TransactionResult && meta.TransactionResult !== "tesSUCCESS";
+  if (failed) {
+    return {
+      ...sourceHintFromTx(tx),
+      source_amount: "0",
+      source_amount_method: "metadata_balance_delta",
+    };
+  }
+
+  // If the exported account issued the delivered/source IOU, there is no self
+  // RippleState. Simplest correct behavior: do not guess from holder lines.
+  const hint = sourceHintFromTx(tx);
+  if (hint.source_issuer && hint.source_issuer === targetAccount && hint.source_currency !== "XRP") {
+    return unavailableSourceFields();
+  }
+
+  const { missing, debits } = collectPaymentSourceDebits(tx, meta, targetAccount);
+  if (missing || debits.length !== 1) {
+    return unavailableSourceFields();
+  }
+
+  const debit = debits[0];
+  const method = sourceMatchesDelivered(debit, delivered) ? "same_as_delivered" : "metadata_balance_delta";
+  return {
+    source_currency: debit.currency,
+    source_issuer: debit.issuer,
+    source_amount: debit.amount,
+    source_amount_method: method,
   };
 }
 
@@ -472,7 +671,7 @@ function normalizePaymentReceipt(tx, meta, targetAccount, common) {
   } else {
     delivered.delivered_amount = extracted.value;
   }
-  return baseRow({
+  const row = baseRow({
     ...common,
     targetAccount,
     direction,
@@ -485,6 +684,8 @@ function normalizePaymentReceipt(tx, meta, targetAccount, common) {
     sourceTag: tagString(tx.SourceTag),
     invoiceId: invoiceIdString(tx.InvoiceID),
   });
+  Object.assign(row, paymentSourceFields(tx, meta, targetAccount, direction, delivered));
+  return row;
 }
 
 function normalizeCheckCashReceipt(tx, meta, targetAccount, common) {

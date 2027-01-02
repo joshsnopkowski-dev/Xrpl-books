@@ -37,7 +37,7 @@ npm install
 npm test
 ```
 
-`npm test` currently reports 90 tests: 89 passed and 1 skipped when the local `veraPDF` binary is not installed. See [TEST-RESULTS.md](./TEST-RESULTS.md).
+`npm test` currently reports 99 tests: 98 passed and 1 skipped when the local `veraPDF` binary is not installed. See [TEST-RESULTS.md](./TEST-RESULTS.md).
 
 ---
 
@@ -55,7 +55,9 @@ Supported receipt types:
 - **AccountDelete:** successful deletes are XRP receipts with `receipt_type` `account_delete`. Amount comes from `meta.delivered_amount` (the string `unavailable` is treated like a Payment). If `delivered_amount` is absent, the exporter uses the destination AccountRoot Balance increase, then the deleted AccountRoot previous Balance minus Fee. DestinationTag, SourceTag, memos, and the owner-reserve-increment fee are kept. Incoming sweeps can match an XRP invoice by DestinationTag; they never satisfy a non-XRP invoice. Failed deletes (`tec*`) follow the existing failed-row path: delivered `0`, exported only when `includeFailed` is true
 - **Clawback / AMMClawback:** recorded as negative adjustments with `receipt_type` `clawback` when the exported account is the holder whose issued tokens were clawed back
 
-`transactions.csv` includes `receipt_type`, `parent_batch_id` (`meta.ParentBatchID`), and freeze columns `frozen`, `freeze_type`, and `clawback_enabled`. At export time the tool checks current trust-line freeze and deep-freeze flags, issuer `GlobalFreeze`, MPT lock (`lsfMPTLocked`), and whether the issuer has clawback enabled (`lsfAllowTrustLineClawback` or MPT `lsfMPTCanClawback`). Warnings are also written to `freeze-warnings.json`. The exporter accepts `account_tx` rows (`meta` + `tx`), API v2 `tx_json`, and expanded ledger rows that name metadata `metaData`.
+`transactions.csv` includes `receipt_type`, `parent_batch_id` (`meta.ParentBatchID`), and freeze columns `frozen`, `freeze_type`, and `clawback_enabled`. Outgoing and self Payment rows also include `source_currency`, `source_issuer`, `source_amount`, and `source_amount_method`, appended after `memo_hex` so existing column positions stay stable. `source_amount` is the amount debited from the exported account by that transaction, excluding the XRP network fee in `fee_xrp`. It is computed from metadata balance deltas, not from `SendMax`: XRP uses AccountRoot `PreviousFields.Balance − FinalFields.Balance − Fee`; IOU uses the sign-correct RippleState change on the exported account's trust line with the source issuer (RippleState `Balance` is from the low account's perspective); MPT uses the exported account's `MPToken` `MPTAmount` decrease. `source_amount_method` is `metadata_balance_delta`, `same_as_delivered` (plain same-asset payment with no transfer fee), or `unavailable`. Incoming rows leave the source columns blank. Failed (`tec*`) outgoing Payments report `source_amount` `0`. If more than one source asset changes, metadata is missing, or the exported account is itself the issuer of the source IOU, the method is `unavailable` and `source_amount` is `UNAVAILABLE`. Invoice matching still keys on incoming `delivered_amount`. `summary.json` and the proof-of-payment report count outgoing rows where the source side differs from delivered as `cross_currency_or_fee_outgoing`.
+
+At export time the tool checks current trust-line freeze and deep-freeze flags, issuer `GlobalFreeze`, MPT lock (`lsfMPTLocked`), and whether the issuer has clawback enabled (`lsfAllowTrustLineClawback` or MPT `lsfMPTCanClawback`). Warnings are also written to `freeze-warnings.json`. The exporter accepts `account_tx` rows (`meta` + `tx`), API v2 `tx_json`, and expanded ledger rows that name metadata `metaData`.
 
 A later clawback is netted against a matched invoice. The invoice status becomes `clawed_back` instead of `exact_match`, and the original payment row stays in the audit trail.
 

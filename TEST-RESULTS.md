@@ -1,8 +1,8 @@
 # XRPL Books — Verification & Test Results
 
-**Suite run:** Friday, Jan 1, 2027 (UTC)
+**Suite run:** Saturday, Jan 2, 2027 (UTC)
 **Command:** `npm test` on Node v24.24.0
-**Result:** 90 tests, 89 passed, 0 failed, 1 skipped
+**Result:** 99 tests, 98 passed, 0 failed, 1 skipped
 **Skip reason:** the PDF/UA end-to-end case is skipped when the local veraPDF binary is not installed
 **Cost:** $0.00 (public read-only Mainnet/Testnet RPC; no paid services)
 **Publishing / External Accounts:** None
@@ -16,10 +16,10 @@ The Dec 21, 2026 Testnet sample files remain the historical sample outputs. They
 | Suite / Module | Tests Run | Passed | Failed | Skipped | Notes |
 |---|---:|---:|---:|---:|---|
 | `shared/` (RPC, time, hex, currency, decimal, CSV) | 15 | **15** | 0 | 0 | Unit tests, including exact IOU decimal parse/format and `--from`/`--to` period parsing |
-| Module 1: `xrpl-reconcile` | 61 | **61** | 0 | 0 | Unit + live Testnet export + offline Mainnet fixtures, including clawback, freeze, period cutoffs, IOU precision, and AccountDelete receipts |
+| Module 1: `xrpl-reconcile` | 70 | **70** | 0 | 0 | Unit + live Testnet export + offline Mainnet fixtures, including clawback, freeze, period cutoffs, IOU precision, AccountDelete receipts, and outgoing source-amount columns |
 | Module 2: `pdfua-x402-api` | 2 | **1** | 0 | 1 | Payment-only source check passed; E2E skipped without veraPDF |
 | Module 3: `xrpl-compliance-export` | 12 | **12** | 0 | 0 | Unit + live Testnet/Mainnet + locked-balance and freeze/clawback holdings fixtures |
-| **Total** | **90** | **89** | **0** | **1** | **89 passed, 1 skipped** |
+| **Total** | **99** | **98** | **0** | **1** | **98 passed, 1 skipped** |
 
 ---
 
@@ -36,6 +36,8 @@ Issued-token amounts use exact decimal math. XRPL scientific notation (`10000000
 At export time, issued-token rows are annotated with `frozen`, `freeze_type`, and `clawback_enabled`. The reconcile bundle also writes `freeze-warnings.json`.
 
 Exports include `receipt_type` and `parent_batch_id` (`meta.ParentBatchID`). Inputs may use `meta`, expanded-ledger `metaData`, or API v2 `tx_json`.
+
+Outgoing and self Payment rows now record the source-side debit in `source_currency`, `source_issuer`, `source_amount`, and `source_amount_method`, appended after `memo_hex`. The debit comes from metadata, excluding `fee_xrp`. A real Mainnet cross-currency Payment `AA1A9C9B2081286D1A0C2612C4DF49066405BCBF779AD880710B1A543A4EFC7B` delivered `0.00005` XRPL while the sender spent `0.000048` XRP. A real Mainnet Bitstamp BTC Payment `82F29B6857059F8E245337B48A431D6ABC77DAE21DD803B4651A30AA22B8B805` shows a TransferRate debit of `0.000000030139681905` against delivered `0.0000000300945400947992`. Invoice matching still uses incoming `delivered_amount`.
 
 Mainnet RLUSD invoice matching still requires issuer `rMxCKbEDwqr76QuheSUMdEGf4B9xJ8m5De` and records `issuer_mismatch` when the issuer is wrong or missing. That check applies to CheckCash and other receipt paths, not only Payment.
 
@@ -55,6 +57,12 @@ AccountDelete fixtures were fetched once from public Mainnet JSON-RPC (`https://
 
 - AccountDelete `1AF19BF9717DA0B05A3BFC5007873E7743BA54C0311CCCCC60776AAEAC5C4635` (ledger 75728627, 2022-11-13T15:26:51Z): destination `rf1BiGeXwwQoi8Z2ueFYTEXSwuJYfV2Jpn` received `12.665795` XRP with DestinationTag `111100`; fee `2` XRP. Saved as API v1, API v2, and `account_tx` shapes.
 - Failed AccountDelete `07EBEEFFA2971BF18713378C5DD3BBC0F72EBB82CE5D503FE9CCDBDE7392644A` (ledger 96719980): `tecHAS_OBLIGATIONS`, delivered `0`.
+
+Source-amount fixtures were fetched once from public Mainnet JSON-RPC (`https://s1.ripple.com:51234/`) on Jan 2, 2027:
+
+- Cross-currency Payment `AA1A9C9B2081286D1A0C2612C4DF49066405BCBF779AD880710B1A543A4EFC7B` (ledger 109406615): real Mainnet, `SendMax` `48` drops, delivered XRPL `0.00005`, sender AccountRoot Balance fell by 60 drops. Saved as API v1 and API v2.
+- Same-currency IOU Payment `82F29B6857059F8E245337B48A431D6ABC77DAE21DD803B4651A30AA22B8B805` (ledger 109406618): real Mainnet Bitstamp BTC with TransferRate 0.15%; sender is the high account.
+- Failed Payment `5C0CA231B0652C1DAD46DA13BE5DF7D9DBD9632203AABC7182ADE5FD1A09141B` (ledger 109406920): `tecNO_DST_INSUF_XRP`, source_amount `0`.
 
 ### Freeze and clawback fixtures verified on live Mainnet JSON
 
@@ -114,3 +122,4 @@ Live Testnet objects from the Dec 21 sample are unchanged: issuer `rhcS3u4iwzTTK
 - Dec 29, 2026 freeze/clawback run: 53 passed and 1 skipped of 54.
 - Dec 30, 2026 period-cutoff run: 64 passed and 1 skipped of 65.
 - Dec 31, 2026 IOU precision run: 79 passed and 1 skipped of 80.
+- Jan 1, 2027 AccountDelete run: 89 passed and 1 skipped of 90.

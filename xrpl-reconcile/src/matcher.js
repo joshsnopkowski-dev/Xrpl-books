@@ -363,6 +363,20 @@ export function reconcilePayments(payments, invoices, options = {}) {
       issuer_mismatch_payments: issuerMismatchPaymentTotal,
       clawed_back: counts.clawed_back,
       clawbacks: clawbacks.length,
+      cross_currency_or_fee_outgoing: payments.filter((p) => {
+        if (p.direction !== "outgoing" && p.direction !== "self") return false;
+        if (p.tx_result !== "tesSUCCESS") return false;
+        if (!p.source_amount || p.source_amount === "UNAVAILABLE") return false;
+        const sourceCur = String(p.source_currency || "");
+        const deliveredCur = String(p.currency || "");
+        if (sourceCur && deliveredCur && sourceCur !== deliveredCur) return true;
+        if (String(p.source_issuer || "") !== String(p.issuer || "")) return true;
+        try {
+          return compareDecimal(p.source_amount, p.delivered_amount || "0") !== 0;
+        } catch {
+          return false;
+        }
+      }).length,
     },
   };
 }

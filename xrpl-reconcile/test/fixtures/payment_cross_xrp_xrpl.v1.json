@@ -1,0 +1,205 @@
+{
+  "Account": "r9DW7jqMXqa32TaTujSxdxcpwnPgJayG8V",
+  "Amount": {
+    "currency": "5852504C00000000000000000000000000000000",
+    "issuer": "rXrpGJyb1hNETtPGghHwXRxb7uw3mYVU3",
+    "value": "0.0000502977345390179"
+  },
+  "DeliverMin": {
+    "currency": "5852504C00000000000000000000000000000000",
+    "issuer": "rXrpGJyb1hNETtPGghHwXRxb7uw3mYVU3",
+    "value": "0.0000479924217059796"
+  },
+  "Destination": "rGz1sPmwvkaRyZido3CQB3ziVd9dwQ4Y6x",
+  "Fee": "12",
+  "Flags": 131072,
+  "LastLedgerSequence": 109406633,
+  "Memos": [
+    {
+      "Memo": {
+        "MemoData": "506F6C6C7578204C50207265776172640AE280A220506169643A20302E30303030353033205852504C0AE280A220506F6F6C3A20504C582F5852504C0AE280A22046726F6D3A20436F6D6D6F6E207469657220706F742C20313030252066696C6C65640AE280A220526174653A20312E3235252F797220782031680AE280A2204E465420626F6F73743A20436F6D6D6F6E20322E3278",
+        "MemoType": "506F6C6C7578"
+      }
+    },
+    {
+      "Memo": {
+        "MemoData": "7B22726F756E644964223A22504C582D484F4C4445522D323032372D30312D30325431323A30305A222C227061796F757454797065223A226C70222C22706F6F6C223A22504C582F5852504C222C22706F6F6C4163636F756E74223A22724259776A74637865797664594E6A54373879476A62734B7246533850506373666F222C227265776172644173736574223A225852504C222C2273656E64223A2273776170222C226D61726B6574223A22626164222C227570223A32382E342C22617667223A2D312E38352C22706F744D6F6465223A2268616C66222C22746F6B656E4D61726B6574223A225852504C206D61726B65743A206261642028676C6F62616C29222C227872704571223A302E3030303034383033383938333834373630303034352C22706F74223A22746965723A35222C2274696572506F74223A22436F6D6D6F6E222C226C7052617465223A22312E323525222C226C70486F757273223A312C22706F745363616C65223A22312E30303030222C226E6F7465223A224E46542054696572203520436F6D6D6F6E20626F6F737420322E323078222C22696E666F223A225852504C204C50207265776172642066726F6D2074686520436F6D6D6F6E207469657220706F74202873686172656420627920657665727920436F6D6D6F6E20706F6F6C292C20585250207377617070656420746F205852504C206F6E20746865207761792E204F6E65207061796D656E742070657220706F6F6C2070657220686F75723A2074686520686967686572206F66207468697320706F7420736861726520616E642074686520302E35252F7972206D696E696D756D2E227D",
+        "MemoType": "50415945525F4C503A504C582D484F4C4445522D323032372D30312D30325431323A30305A"
+      }
+    }
+  ],
+  "SendMax": "48",
+  "Sequence": 107159821,
+  "SigningPubKey": "ED28A9AAFB7CED8FD8ED3DF9C8DA05537AE4A33FB44A2FD7DE4E5A1284A7E1688A",
+  "TransactionType": "Payment",
+  "TxnSignature": "FBE7E1C593397B138142FA2DB3057E97EF9ACBE39ADB74D707855A57D4B734D0282B29F4FF13881EB4958BEA51900D3D12D14E133221FE4DFE233732A4B0F602",
+  "hash": "AA1A9C9B2081286D1A0C2612C4DF49066405BCBF779AD880710B1A543A4EFC7B",
+  "DeliverMax": {
+    "currency": "5852504C00000000000000000000000000000000",
+    "issuer": "rXrpGJyb1hNETtPGghHwXRxb7uw3mYVU3",
+    "value": "0.0000502977345390179"
+  },
+  "ctid": "C685699700360000",
+  "meta": {
+    "AffectedNodes": [
+      {
+        "ModifiedNode": {
+          "FinalFields": {
+            "Account": "rXRpDi2oKPFHYrXpCSNpZ5Dvs87Tewwjo",
+            "BookDirectory": "56423D662267F294F8D3464654081198F13769E679404CA05A221B262DD80000",
+            "BookNode": "0",
+            "Flags": 0,
+            "OwnerNode": "0",
+            "Sequence": 102416061,
+            "TakerGets": {
+              "currency": "5852504C00000000000000000000000000000000",
+              "issuer": "rXrpGJyb1hNETtPGghHwXRxb7uw3mYVU3",
+              "value": "2987.951825694144"
+            },
+            "TakerPays": "2868433627"
+          },
+          "LedgerEntryType": "Offer",
+          "LedgerIndex": "2DCAF5F7805B0814140C78670D2B0A7A2611EDA55A0FFF014CF1ED1C744854FA",
+          "PreviousFields": {
+            "TakerGets": {
+              "currency": "5852504C00000000000000000000000000000000",
+              "issuer": "rXrpGJyb1hNETtPGghHwXRxb7uw3mYVU3",
+              "value": "2987.951875694144"
+            },
+            "TakerPays": "2868433675"
+          },
+          "PreviousTxnID": "303767ABED68A06A11A1AFDB5AEE1326E2ACA88835F8F55D04BD706FE481AA0A",
+          "PreviousTxnLgrSeq": 109405687
+        }
+      },
+      {
+        "ModifiedNode": {
+          "FinalFields": {
+            "Balance": {
+              "currency": "5852504C00000000000000000000000000000000",
+              "issuer": "rrrrrrrrrrrrrrrrrrrrBZbvji",
+              "value": "-19498842.33604587"
+            },
+            "Flags": 2490368,
+            "HighLimit": {
+              "currency": "5852504C00000000000000000000000000000000",
+              "issuer": "rXRpDi2oKPFHYrXpCSNpZ5Dvs87Tewwjo",
+              "value": "21000000"
+            },
+            "HighNode": "0",
+            "LowLimit": {
+              "currency": "5852504C00000000000000000000000000000000",
+              "issuer": "rXrpGJyb1hNETtPGghHwXRxb7uw3mYVU3",
+              "value": "0"
+            },
+            "LowNode": "0"
+          },
+          "LedgerEntryType": "RippleState",
+          "LedgerIndex": "4BC2C7BD26FD9803B10E83E226C72E044A66483F1DA6F0E0E89C1B0341D70528",
+          "PreviousFields": {
+            "Balance": {
+              "currency": "5852504C00000000000000000000000000000000",
+              "issuer": "rrrrrrrrrrrrrrrrrrrrBZbvji",
+              "value": "-19498842.33609587"
+            }
+          },
+          "PreviousTxnID": "303767ABED68A06A11A1AFDB5AEE1326E2ACA88835F8F55D04BD706FE481AA0A",
+          "PreviousTxnLgrSeq": 109405687
+        }
+      },
+      {
+        "ModifiedNode": {
+          "FinalFields": {
+            "Account": "rXRpDi2oKPFHYrXpCSNpZ5Dvs87Tewwjo",
+            "Balance": "560302289",
+            "Domain": "7872706C2E73797374656D73",
+            "EmailHash": "71DD7FC82A234B8513E06160F343BD61",
+            "Flags": 0,
+            "OwnerCount": 3,
+            "Sequence": 102416065
+          },
+          "LedgerEntryType": "AccountRoot",
+          "LedgerIndex": "5F14CBCE040C24C23450FD97D8CC7C9E0E8235DE82EB38E70DD36368147546A3",
+          "PreviousFields": {
+            "Balance": "560302241"
+          },
+          "PreviousTxnID": "303767ABED68A06A11A1AFDB5AEE1326E2ACA88835F8F55D04BD706FE481AA0A",
+          "PreviousTxnLgrSeq": 109405687
+        }
+      },
+      {
+        "ModifiedNode": {
+          "FinalFields": {
+            "Balance": {
+              "currency": "5852504C00000000000000000000000000000000",
+              "issuer": "rrrrrrrrrrrrrrrrrrrrBZbvji",
+              "value": "-1.784655769232777"
+            },
+            "Flags": 2228224,
+            "HighLimit": {
+              "currency": "5852504C00000000000000000000000000000000",
+              "issuer": "rGz1sPmwvkaRyZido3CQB3ziVd9dwQ4Y6x",
+              "value": "21000000"
+            },
+            "HighNode": "50",
+            "LowLimit": {
+              "currency": "5852504C00000000000000000000000000000000",
+              "issuer": "rXrpGJyb1hNETtPGghHwXRxb7uw3mYVU3",
+              "value": "0"
+            },
+            "LowNode": "5"
+          },
+          "LedgerEntryType": "RippleState",
+          "LedgerIndex": "6592A48938B144C97A539F95EBBE2CEF5D0E9FDCA7778022B02BCFABE29C058F",
+          "PreviousFields": {
+            "Balance": {
+              "currency": "5852504C00000000000000000000000000000000",
+              "issuer": "rrrrrrrrrrrrrrrrrrrrBZbvji",
+              "value": "-1.784605769232777"
+            }
+          },
+          "PreviousTxnID": "303767ABED68A06A11A1AFDB5AEE1326E2ACA88835F8F55D04BD706FE481AA0A",
+          "PreviousTxnLgrSeq": 109405687
+        }
+      },
+      {
+        "ModifiedNode": {
+          "FinalFields": {
+            "Account": "r9DW7jqMXqa32TaTujSxdxcpwnPgJayG8V",
+            "Balance": "1228935628",
+            "Domain": "706C782D656E67696E652D692E706F6C6C75786465782E636F6D",
+            "Flags": 67108864,
+            "OwnerCount": 2779,
+            "RegularKey": "rpMNi3kjkX72hgQKNFXCikz6UF2tQDLi6d",
+            "Sequence": 107159822
+          },
+          "LedgerEntryType": "AccountRoot",
+          "LedgerIndex": "EC9D85F93A1146699C9A8E46E6F963BA5B87230F3491D43E0D1E83E1CC6D3D69",
+          "PreviousFields": {
+            "Balance": "1228935688",
+            "Sequence": 107159821
+          },
+          "PreviousTxnID": "23FF05384C5882F0AEDDA3338971671FF4A03202A3C0324A67BA1E9346330E07",
+          "PreviousTxnLgrSeq": 109406615
+        }
+      }
+    ],
+    "DeliveredAmount": {
+      "currency": "5852504C00000000000000000000000000000000",
+      "issuer": "rXrpGJyb1hNETtPGghHwXRxb7uw3mYVU3",
+      "value": "0.00005"
+    },
+    "TransactionIndex": 54,
+    "TransactionResult": "tesSUCCESS",
+    "delivered_amount": {
+      "currency": "5852504C00000000000000000000000000000000",
+      "issuer": "rXrpGJyb1hNETtPGghHwXRxb7uw3mYVU3",
+      "value": "0.00005"
+    }
+  },
+  "validated": true,
+  "date": 852207351,
+  "ledger_index": 109406615,
+  "inLedger": 109406615,
+  "status": "success"
+}

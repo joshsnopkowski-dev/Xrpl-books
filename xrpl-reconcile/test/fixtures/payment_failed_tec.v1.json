@@ -1,0 +1,45 @@
+{
+  "Account": "rfTmyTVwLkKLgGc4Yx3FVYmVpjPXaAq2Cy",
+  "Amount": "1",
+  "Destination": "rH1qreF34S9Y9wX577UVz2WKXrGYqs3SuH",
+  "Fee": "12",
+  "Flags": 0,
+  "LastLedgerSequence": 109406921,
+  "Sequence": 109360037,
+  "SigningPubKey": "027A57A2BD6A615785A23F211AB70A5CF22E68F543BB2582FAF173B114AB3E3B12",
+  "TransactionType": "Payment",
+  "TxnSignature": "304402202DC983C4B8ACF5F48CD903919585A1D14412151380F49E8732628A101B2C470A02207688A0380D1F676E76DBF955454580D4AF5A670EF9FEA6F4BA5B24A96ADC6F6D",
+  "hash": "5C0CA231B0652C1DAD46DA13BE5DF7D9DBD9632203AABC7182ADE5FD1A09141B",
+  "DeliverMax": "1",
+  "ctid": "C6856AC800EB0000",
+  "meta": {
+    "AffectedNodes": [
+      {
+        "ModifiedNode": {
+          "FinalFields": {
+            "Account": "rfTmyTVwLkKLgGc4Yx3FVYmVpjPXaAq2Cy",
+            "Balance": "996208",
+            "Flags": 0,
+            "OwnerCount": 0,
+            "Sequence": 109360038
+          },
+          "LedgerEntryType": "AccountRoot",
+          "LedgerIndex": "DAD7195C4DDE52DD5D226F6BBCB2C45AAA8F083C076885C10DCFF6435F9CCDF9",
+          "PreviousFields": {
+            "Balance": "996220",
+            "Sequence": 109360037
+          },
+          "PreviousTxnID": "B52CBE504C6AC575E86E25301778A776FFC6B16B414FBBC053FA4B2EF43619F2",
+          "PreviousTxnLgrSeq": 109406705
+        }
+      }
+    ],
+    "TransactionIndex": 235,
+    "TransactionResult": "tecNO_DST_INSUF_XRP"
+  },
+  "validated": true,
+  "date": 852208521,
+  "ledger_index": 109406920,
+  "inLedger": 109406920,
+  "status": "success"
+}
