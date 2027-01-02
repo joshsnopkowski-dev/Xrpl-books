@@ -1,0 +1,148 @@
+{
+  "Account": "r9DW7jqMXqa32TaTujSxdxcpwnPgJayG8V",
+  "Amount": {
+    "currency": "BTC",
+    "issuer": "rvYAfWj5gh67oV6fW32ZzP3Aw4Eubs59B",
+    "value": "0.0000000300945400947992"
+  },
+  "Destination": "rKkBbfsP79hwjHFuX52UsMNCqeTABx38Wy",
+  "Fee": "12",
+  "LastLedgerSequence": 109406636,
+  "Memos": [
+    {
+      "Memo": {
+        "MemoData": "506F6C6C7578204C50207265776172640AE280A220506169643A20302E3030303030303033303039204254430AE280A220506F6F6C3A20504C582F4254430AE280A22046726F6D3A2045706963207469657220706F742C20313030252066696C6C65640AE280A220526174653A20312E383737252F797220782031680AE280A2204E465420626F6F73743A206E6F6E65",
+        "MemoType": "506F6C6C7578"
+      }
+    },
+    {
+      "Memo": {
+        "MemoData": "7B22726F756E644964223A22504C582D484F4C4445522D323032372D30312D30325431323A30305A222C227061796F757454797065223A226C70222C22706F6F6C223A22504C582F425443222C22706F6F6C4163636F756E74223A2272734A6E5A484570425A37785768786B555171316E72634B3359376A455047417A63222C227265776172644173736574223A22425443222C2273656E64223A2273746F636B222C226D61726B6574223A22626164222C227570223A32382E342C22617667223A2D312E38352C22706F744D6F6465223A2268616C66222C22746F6B656E4D61726B6574223A22425443206D61726B65743A20626164222C227872704571223A302E303031393732313935313036363137313439352C22706F74223A22746965723A32222C2274696572506F74223A2245706963222C226C7052617465223A22312E38373725222C226C70486F757273223A312C22706F745363616C65223A22312E30303030222C22696E666F223A22425443204C50207265776172642066726F6D207468652045706963207469657220706F742028736861726564206279206576657279204570696320706F6F6C292C20706169642066726F6D2074686520656E67696E652773206F776E204254432E204F6E65207061796D656E742070657220706F6F6C2070657220686F75723A2074686520686967686572206F66207468697320706F7420736861726520616E642074686520302E35252F7972206D696E696D756D2E227D",
+        "MemoType": "50415945525F4C503A504C582D484F4C4445522D323032372D30312D30325431323A30305A"
+      }
+    }
+  ],
+  "SendMax": {
+    "currency": "BTC",
+    "issuer": "rvYAfWj5gh67oV6fW32ZzP3Aw4Eubs59B",
+    "value": "0.0000000305459581962212"
+  },
+  "Sequence": 107159869,
+  "SigningPubKey": "ED28A9AAFB7CED8FD8ED3DF9C8DA05537AE4A33FB44A2FD7DE4E5A1284A7E1688A",
+  "TransactionType": "Payment",
+  "TxnSignature": "DECB2CBC9CEAFF49931EAE16AE9262096C9F76AD491C12F937C6E8FC9C33C1004BCBC1D0003C17B91FB143E43CC107F6F2D56D10039458D6C7FB64984A770E05",
+  "hash": "82F29B6857059F8E245337B48A431D6ABC77DAE21DD803B4651A30AA22B8B805",
+  "DeliverMax": {
+    "currency": "BTC",
+    "issuer": "rvYAfWj5gh67oV6fW32ZzP3Aw4Eubs59B",
+    "value": "0.0000000300945400947992"
+  },
+  "ctid": "C685699A00220000",
+  "meta": {
+    "AffectedNodes": [
+      {
+        "ModifiedNode": {
+          "FinalFields": {
+            "Balance": {
+              "currency": "BTC",
+              "issuer": "rrrrrrrrrrrrrrrrrrrrBZbvji",
+              "value": "-0.001342580558281053"
+            },
+            "Flags": 2228224,
+            "HighLimit": {
+              "currency": "BTC",
+              "issuer": "r9DW7jqMXqa32TaTujSxdxcpwnPgJayG8V",
+              "value": "9999999999999999e80"
+            },
+            "HighNode": "1",
+            "LowLimit": {
+              "currency": "BTC",
+              "issuer": "rvYAfWj5gh67oV6fW32ZzP3Aw4Eubs59B",
+              "value": "0"
+            },
+            "LowNode": "cd0"
+          },
+          "LedgerEntryType": "RippleState",
+          "LedgerIndex": "0EDECA202425A8325779C12B2663779726FBB4DD9611BAF9CDE043EE2AB2A7B3",
+          "PreviousFields": {
+            "Balance": {
+              "currency": "BTC",
+              "issuer": "rrrrrrrrrrrrrrrrrrrrBZbvji",
+              "value": "-0.001342610697962958"
+            }
+          },
+          "PreviousTxnID": "D0E6BA51468965B900FD363756327E56C38A27F2990BF0831E76F6A999483F24",
+          "PreviousTxnLgrSeq": 109405694
+        }
+      },
+      {
+        "ModifiedNode": {
+          "FinalFields": {
+            "Balance": {
+              "currency": "BTC",
+              "issuer": "rrrrrrrrrrrrrrrrrrrrBZbvji",
+              "value": "-0.000001346436615303934"
+            },
+            "Flags": 2228224,
+            "HighLimit": {
+              "currency": "BTC",
+              "issuer": "rKkBbfsP79hwjHFuX52UsMNCqeTABx38Wy",
+              "value": "1000000000000000"
+            },
+            "HighNode": "8",
+            "LowLimit": {
+              "currency": "BTC",
+              "issuer": "rvYAfWj5gh67oV6fW32ZzP3Aw4Eubs59B",
+              "value": "0"
+            },
+            "LowNode": "d07"
+          },
+          "LedgerEntryType": "RippleState",
+          "LedgerIndex": "D9CFE8F203F748B9B92BE3CACC50E00DC41CF8D4407EB20EA3C235A01161FAFD",
+          "PreviousFields": {
+            "Balance": {
+              "currency": "BTC",
+              "issuer": "rrrrrrrrrrrrrrrrrrrrBZbvji",
+              "value": "-0.000001316342075209135"
+            }
+          },
+          "PreviousTxnID": "D0E6BA51468965B900FD363756327E56C38A27F2990BF0831E76F6A999483F24",
+          "PreviousTxnLgrSeq": 109405694
+        }
+      },
+      {
+        "ModifiedNode": {
+          "FinalFields": {
+            "Account": "r9DW7jqMXqa32TaTujSxdxcpwnPgJayG8V",
+            "Balance": "1228935045",
+            "Domain": "706C782D656E67696E652D692E706F6C6C75786465782E636F6D",
+            "Flags": 67108864,
+            "OwnerCount": 2779,
+            "RegularKey": "rpMNi3kjkX72hgQKNFXCikz6UF2tQDLi6d",
+            "Sequence": 107159870
+          },
+          "LedgerEntryType": "AccountRoot",
+          "LedgerIndex": "EC9D85F93A1146699C9A8E46E6F963BA5B87230F3491D43E0D1E83E1CC6D3D69",
+          "PreviousFields": {
+            "Balance": "1228935057",
+            "Sequence": 107159869
+          },
+          "PreviousTxnID": "CCAF1B1C4F1E45EC2465A5059CDA94EBE6E4F9299AE90242B5D9C7EA55D310C3",
+          "PreviousTxnLgrSeq": 109406618
+        }
+      }
+    ],
+    "TransactionIndex": 34,
+    "TransactionResult": "tesSUCCESS",
+    "delivered_amount": {
+      "currency": "BTC",
+      "issuer": "rvYAfWj5gh67oV6fW32ZzP3Aw4Eubs59B",
+      "value": "0.0000000300945400947992"
+    }
+  },
+  "validated": true,
+  "date": 852207362,
+  "ledger_index": 109406618,
+  "inLedger": 109406618,
+  "status": "success"
+}
